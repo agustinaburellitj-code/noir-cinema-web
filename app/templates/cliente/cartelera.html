@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Cartelera | NOIR Cinema{% endblock %}
-{% block extra_styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/configuracion.css') }}">
-{% endblock %}
+{% block page_class %}catalog-page{% endblock %}
 {% block content %}
 {% with mensajes = get_flashed_messages() %}
 {% if mensajes %}
@@ -38,64 +36,115 @@
 </section>
 {% endif %}
 
-<section class="noir-hero" aria-labelledby="banner-principal-title">
-    <div class="noir-hero-inner">
-        <p class="noir-kicker">NOIR Cinema</p>
-        <h1 id="banner-principal-title">El cine.<br><em>Como nunca antes.</em></h1>
-        <p>Elegí tu historia, encontrá tu lugar y disfrutá de la gran pantalla.</p>
-        <a class="primary-button" href="#cartelera">Explorar cartelera <span aria-hidden="true">↓</span></a>
+{% set destacados = peliculas[:4] if peliculas else [] %}
+{% set escenas = {'poster-horizonte-final.webp': 'hero-horizonte.webp', 'poster-codigo-nocturno.webp': 'hero-codigo.webp'} %}
+<section class="film-lead" data-film-carousel aria-label="Películas destacadas" aria-roledescription="carrusel">
+    <div class="film-lead-stage">
+        {% for pelicula in destacados %}
+        {% set poster = pelicula.poster_url|noir_poster if pelicula.poster_url else '' %}
+        {% set escena = namespace(src=poster) %}
+        {% for nombre, archivo in escenas.items() %}
+            {% if nombre in poster %}{% set escena.src = url_for('static', filename='Imagenes/' ~ archivo) %}{% endif %}
+        {% endfor %}
+        <article class="film-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
+            {% if escena.src %}<img class="film-art{% if escena.src == poster %} film-art-poster{% endif %}" src="{{ escena.src }}" alt="" decoding="async" {% if loop.first %}fetchpriority="high"{% endif %}>{% endif %}
+            <div class="film-shade"></div>
+            <div class="film-slide-content">
+                <div class="film-eyebrow"><span></span> En cartelera</div>
+                <h1>{{ pelicula.titulo }}</h1>
+                <p class="film-meta">{{ pelicula.generos|join(' · ') }}{% if pelicula.duracion_minutos %} <span>•</span> {{ pelicula.duracion_minutos }} min{% endif %}{% if pelicula.clasificacion %} <span>•</span> {{ pelicula.clasificacion }}{% endif %}</p>
+                {% if pelicula.sinopsis %}<p class="film-description">{{ pelicula.sinopsis|truncate(160) }}</p>{% endif %}
+                <div class="film-actions">
+                    <a class="film-primary" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">Comprar entradas <span aria-hidden="true">↗</span></a>
+                    <a class="film-secondary" href="#cartelera">Toda la cartelera <span aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        {% for imagen in ['hero-horizonte.webp', 'hero-codigo.webp', 'noir-hero.webp'] %}
+        <article class="film-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
+            <img class="film-art" src="{{ url_for('static', filename='Imagenes/' ~ imagen) }}" alt="" {% if loop.first %}fetchpriority="high"{% endif %}>
+            <div class="film-shade"></div>
+            <div class="film-slide-content">
+                <div class="film-eyebrow"><span></span> NOIR Cinema</div>
+                <h1>El cine se vive.</h1>
+                <a class="film-primary" href="#cartelera">Ver cartelera <span aria-hidden="true">↓</span></a>
+            </div>
+        </article>
+        {% endfor %}
+        {% endfor %}
     </div>
+    {% if destacados|length > 1 or not destacados %}
+    <div class="film-navigation" data-film-navigation hidden>
+        <div class="film-dots" aria-label="Elegir película">
+        {% for pelicula in destacados %}
+            <button type="button" data-film-index="{{ loop.index0 }}" aria-label="Ver {{ pelicula.titulo }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span></span></button>
+        {% else %}
+        {% for imagen in range(3) %}
+            <button type="button" data-film-index="{{ imagen }}" aria-label="Ver imagen {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span></span></button>
+        {% endfor %}
+        {% endfor %}
+        </div>
+        <div class="film-controls">
+            <button type="button" data-film-prev aria-label="Película anterior">←</button>
+            <button type="button" data-film-pause aria-label="Pausar reproducción automática">Ⅱ</button>
+            <button type="button" data-film-next aria-label="Siguiente película">→</button>
+        </div>
+    </div>
+    {% endif %}
 </section>
 
-<section class="section-heading" id="cartelera">
-    <div>
-        <h2>En cartelera</h2>
-    </div>
-    {% if peliculas %}<p>{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %} disponible{% if peliculas|length != 1 %}s{% endif %}</p>{% endif %}
-</section>
+<section class="catalog-content" id="cartelera">
+    <header class="catalog-heading">
+        <div><h2>En cartelera<span>.</span></h2></div>
+        {% if peliculas %}<p>{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %}</p>{% endif %}
+    </header>
 
-<nav class="config-options" aria-label="Preferencias de cartelera">
-    <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_formato') }}">
-        Formato{% if request.args.getlist('formato') %} ({{ request.args.getlist('formato')|length }}){% endif %} <span aria-hidden="true">⌄</span>
-    </a>
-    <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_idioma') }}">
-        Idioma{% if request.args.getlist('idioma') %} ({{ request.args.getlist('idioma')|length }}){% endif %} <span aria-hidden="true">⌄</span>
-    </a>
-    <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_categoria') }}">
-        Categoría{% if request.args.getlist('categoria') %} ({{ request.args.getlist('categoria')|length }}){% endif %} <span aria-hidden="true">⌄</span>
-    </a>
-</nav>
-
-{#
-    El formulario envía los filtros como query params a esta misma ruta.
-    Flask deberá leerlos y consultar GET /cartelera mediante api_client;
-    el navegador no debe consumir la API directamente con fetch.
-#}
-<form class="movie-filters" action="{{ url_for('cliente.cartelera') }}" method="get" aria-label="Filtros de cartelera">
-    {% for campo in ['idioma', 'formato', 'categoria'] %}
-    {% for valor in request.args.getlist(campo) %}
-    <input type="hidden" name="{{ campo }}" value="{{ valor }}">
-    {% endfor %}
-    {% endfor %}
-
-    <label>
-        <span>Sucursal</span>
-
-        <select name="local_id">
-            <option value="">Todos los locales</option>
-            {% for local in locales %}
-                <option value="{{ local.id }}"
-                    {% if local.id|string == local_id|string %}selected{% endif %}>
-                    {{ local.nombre }}
-                </option>
-            {% endfor %}
-        </select>
-    </label>
-
-    <button type="submit">Aplicar filtros</button>
-    {% if request.args %}<a class="clear-filters" href="{{ url_for('cliente.cartelera') }}">Limpiar filtros</a>{% endif %}
-
-</form>
+    {% set opciones = [
+        ('formato', 'Formato', ['2D', '3D', '4D', 'Confort']),
+        ('idioma', 'Idioma', ['Castellano', 'Subtitulada']),
+        ('categoria', 'Categoría', ['Cine de Culto', 'Drama', 'Acción', 'Aventura', 'Ciencia Ficción', 'Terror / Horror', 'Comedia', 'Suspenso / Thriller', 'Animación / Infantil', 'Documental', 'Romance', 'Clásicos'])
+    ] %}
+    <form class="catalog-filters" action="{{ url_for('cliente.cartelera', _anchor='cartelera') }}" method="get" aria-label="Filtros de cartelera" data-catalog-filters>
+        {% for campo in ['fecha', 'genero'] %}
+        {% if request.args.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ request.args.get(campo) }}">{% endif %}
+        {% endfor %}
+        <div class="catalog-filter-select">
+            <label for="catalog-venue">Sucursal</label>
+            <select id="catalog-venue" name="local_id">
+                <option value="">Todas las sucursales</option>
+                {% for local in locales %}
+                <option value="{{ local.id }}" {% if local.id|string == local_id|string %}selected{% endif %}>{{ local.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="catalog-filter-options">
+        {% for campo, titulo, valores in opciones %}
+        {% set elegidos = request.args.getlist(campo) %}
+        <details class="filter-dropdown" data-filter-dropdown {% if request.endpoint == 'cliente.configurar_' ~ campo %}open{% endif %}>
+            <summary{% if elegidos %} class="has-selection"{% endif %}>
+                {{ titulo }} <span class="filter-count" data-filter-count {% if not elegidos %}hidden{% endif %}>{{ elegidos|length }}</span><span class="filter-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="filter-menu">
+                <fieldset>
+                    <legend>{{ titulo }}</legend>
+                    {% for valor in valores %}
+                    <label class="filter-option"><input type="checkbox" name="{{ campo }}" value="{{ valor }}"{% if valor in elegidos %} checked{% endif %}><span>{{ valor }}</span></label>
+                    {% endfor %}
+                </fieldset>
+                <div class="filter-menu-actions">
+                    <button type="button" data-filter-clear>Limpiar</button>
+                    <button type="submit" class="filter-apply">Aplicar</button>
+                </div>
+            </div>
+        </details>
+        {% endfor %}
+        </div>
+        <button class="catalog-apply" type="submit">Filtrar <span aria-hidden="true">→</span></button>
+        {% if local_id or request.args.getlist('formato') or request.args.getlist('idioma') or request.args.getlist('categoria') or request.args.get('fecha') or request.args.get('genero') %}
+        <a class="catalog-reset" href="{{ url_for('cliente.cartelera', _anchor='cartelera') }}">Limpiar filtros ×</a>
+        {% endif %}
+    </form>
 
 <section class="movie-list" id="movie-list" aria-label="Listado de películas">
     {% if error %}
@@ -111,6 +160,7 @@
                     <span class="noir-poster-placeholder">{{ pelicula.titulo }}</span>
                 {% endif %}
                 <span class="rating">{{ pelicula.clasificacion }}</span>
+                <span class="poster-action">Ver funciones <span aria-hidden="true">↗</span></span>
             </a>
             <div class="movie-info">
                 <p>
@@ -120,9 +170,7 @@
                     · {{ pelicula.duracion_minutos }} min
                 </p>
                 <h3>{{ pelicula.titulo }}</h3>
-                <a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}">
-                    Ver funciones <span aria-hidden="true">↗</span>
-                </a>
+                <a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}" class="movie-link">Ver funciones <span aria-hidden="true">↗</span></a>
             </div>
         </article>
         {% endfor %}
@@ -131,12 +179,14 @@
     {% endif %}
 </section>
 
-<section class="promo-banner">
+</section>
+
+<section class="catalog-candy">
     <div>
-        <h2>El complemento perfecto.</h2>
-        <p>Comprá tus snacks con anticipación y disfrutá la función.</p>
+        <h2>Algo rico para la función.</h2>
+        <p>Agregá tus snacks al comprar las entradas.</p>
     </div>
-    <a class="secondary-button" href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}">Explorar Candy</a>
+    <a class="film-secondary" href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}">Ver Candy <span aria-hidden="true">↗</span></a>
 </section>
 
 {% if estrenos %}
@@ -158,10 +208,10 @@
     {% endfor %}
 </section>
 {% endif %}
-{% block filter_sidebar %}{% endblock %}
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/catalog_experience.js', v=2) }}" defer></script>
 {% if compra_pendiente %}
 <script src="{{ url_for('static', filename='js/hold_timer.js') }}" defer></script>
 {% endif %}

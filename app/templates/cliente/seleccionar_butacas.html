@@ -22,10 +22,9 @@
 
 <header class="seats-heading">
     <div>
-        <p class="eyebrow">Elegí tu lugar</p>
         <h1>Seleccioná tus butacas</h1>
     </div>
-    <p>Al continuar, te guardamos las butacas elegidas durante cinco minutos.</p>
+    <p>Tus lugares se reservan durante cinco minutos al continuar.</p>
 </header>
 
 {% with mensajes = get_flashed_messages(category_filter=['error']) %}
@@ -93,24 +92,17 @@
         <div class="seat-legend" aria-label="Referencias del mapa">
             <span><i class="available" aria-hidden="true"></i>Disponible</span>
             <span><i class="selected" aria-hidden="true"></i>Seleccionada</span>
-            <span><i class="held" aria-hidden="true"></i>Retenida</span>
-            <span><i class="payment" aria-hidden="true"></i>Pago en proceso</span>
-            <span><i class="occupied" aria-hidden="true"></i>Vendida</span>
+            <span><i class="occupied" aria-hidden="true"></i>No disponible</span>
         </div>
     </section>
 
     <aside class="seats-summary" aria-labelledby="seats-summary-title">
-        <p class="eyebrow">Tu selección</p>
-        <h2 id="seats-summary-title">Resumen de la función</h2>
+        <h2 id="seats-summary-title">Tu selección</h2>
 
         <dl class="seats-details">
             <div>
                 <dt>Sucursal</dt>
                 <dd>{{ funcion.sucursal }}</dd>
-            </div>
-            <div>
-                <dt>Sala</dt>
-                <dd>{{ funcion.sala }}</dd>
             </div>
             <div>
                 <dt>Disponibilidad</dt>
@@ -127,8 +119,8 @@
             <strong id="selected-seats">Ninguna seleccionada</strong>
             <div class="noir-seat-total"><p>Total entradas</p><strong id="selected-total">$0</strong></div>
         </div>
-        <p class="seats-selection-help" id="seat-status" role="status">La disponibilidad se actualiza automáticamente.</p>
-        <p class="seats-selection-help"><a href="{{ url_for('cliente.seleccionar_butacas', funcion_id=funcion.id) }}">Actualizar disponibilidad</a></p>
+        <p class="seats-selection-help" id="seat-status" role="status" aria-live="polite"></p>
+        <button type="button" data-seat-retry hidden>Reintentar</button>
 
         {#
             La selección continúa siempre por Candy. Allí el usuario puede
@@ -142,5 +134,5 @@
 
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/seat_selection.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/seat_selection.js', v=2) }}" defer></script>
 {% endblock %}
