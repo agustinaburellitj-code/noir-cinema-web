@@ -17,7 +17,7 @@
 {% set destacados = peliculas[:4] if peliculas else [] %}
 {% set escenas = {'poster-horizonte-final.webp': 'hero-horizonte.webp', 'poster-codigo-nocturno.webp': 'hero-codigo.webp', 'poster-ultima-funcion.webp': 'hero-ultima.webp', 'poster-verano-contigo.webp': 'hero-verano.webp'} %}
 {% set fallback = ['hero-horizonte.webp','hero-ultima.webp','hero-codigo.webp'] %}
-<section class="premiere wrap" data-film-carousel aria-label="Películas destacadas" aria-roledescription="carrusel">
+<section class="premiere" data-film-carousel aria-label="Películas destacadas" aria-roledescription="carrusel">
   <div class="premiere-stage">
     {% for pelicula in destacados %}
       {% set poster = pelicula.poster_url|noir_poster if pelicula.poster_url else '' %}
@@ -79,14 +79,18 @@
         {% endfor %}
       {% endfor %}
     </div>
+    <div class="premiere-progress" aria-hidden="true"><span data-film-progress></span></div>
   </div>
   {% endif %}
 </section>
 
 <section class="catalog-section wrap" id="cartelera">
-  <div class="section-title">
-    <h2>En cartelera</h2>
-    <span data-catalog-count>{% if peliculas %}{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %}{% endif %}</span>
+  <div class="catalog-heading">
+    <div class="catalog-heading-title">
+      <h2>En cartelera</h2>
+      <span data-catalog-count aria-live="polite">{% if peliculas %}{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %}{% endif %}</span>
+    </div>
+    {% if peliculas %}<label class="catalog-search"><span class="search-symbol" aria-hidden="true"></span><span class="visually-hidden">Buscar película por título</span><input data-catalog-search type="search" placeholder="Buscar película" autocomplete="off"></label>{% endif %}
   </div>
   <form class="catalog-filters" action="{{ url_for('cliente.cartelera', _anchor='cartelera') }}" method="get" aria-label="Filtros de cartelera" data-catalog-filters>
     {% for campo in ['fecha','genero'] %}{% if request.args.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ request.args.get(campo) }}">{% endif %}{% endfor %}
@@ -103,7 +107,7 @@
     {% if local_id or request.args.getlist('formato') or request.args.getlist('idioma') or request.args.getlist('categoria') or request.args.get('fecha') or request.args.get('genero') %}
       <a class="catalog-reset" href="{{ url_for('cliente.cartelera', _anchor='cartelera') }}">Limpiar filtros ×</a>
     {% endif %}
-    {% if peliculas %}<label class="catalog-search"><span class="search-symbol" aria-hidden="true"></span><span class="visually-hidden">Buscar película por título</span><input data-catalog-search type="search" placeholder="Buscar película" autocomplete="off"></label>{% endif %}
+
   </form>
   {% if error %}
   <p class="notice" role="alert">{{ error }}</p>
@@ -115,11 +119,10 @@
         {% if pelicula.poster_url %}<img src="{{ pelicula.poster_url|noir_poster }}" alt="" width="500" height="750" loading="lazy" decoding="async">
         {% else %}<div class="poster-fallback">{{ pelicula.titulo }}</div>{% endif %}
         {% if pelicula.clasificacion %}<span class="age-label">{{ pelicula.clasificacion }}</span>{% endif %}
-        <span class="poster-cta">Ver funciones <span aria-hidden="true">↗</span></span>
       </a>
       <div class="program-caption">
         <div><h3><a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">{{ pelicula.titulo }}</a></h3><p>{{ pelicula.generos|join(' · ') }}{% if pelicula.duracion_minutos %} · {{ pelicula.duracion_minutos }} min{% endif %}</p></div>
-        <a class="program-arrow" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}" aria-label="Funciones de {{ pelicula.titulo }}">↗</a>
+        <a class="program-action" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}" aria-label="Funciones de {{ pelicula.titulo }}">Funciones <span aria-hidden="true">↗</span></a>
       </div>
     </article>
     {% endfor %}
@@ -131,16 +134,17 @@
 </section>
 
 <section class="candy-editorial wrap">
-  <img src="{{ url_for('static', filename='Imagenes/candy-editorial.webp') }}" alt="Pochoclos y bebida para acompañar la función" width="1200" height="800" loading="lazy">
-  <div>
-    <p class="kicker"><span class="kicker-rule"></span> Candy Bar</p>
-    <h2>El gusto de<br><em>ir al cine.</em></h2>
-    <p>Sumá algo rico a tus entradas y disfrutá de la función.</p>
-    {{ action('Explorar Candy',url_for('cliente.seleccionar_servicios', vista='catalogo'), 'outline') }}
+  <div class="candy-feature">
+    <img src="{{ url_for('static', filename='Imagenes/candy-editorial.webp') }}" alt="" width="1200" height="800" loading="lazy">
+    <div class="candy-feature-copy">
+      <h2>Candy <em>bar.</em></h2>
+      <p>Completá tu función con tus snacks favoritos.</p>
+      {{ action('Explorar Candy',url_for('cliente.seleccionar_servicios', vista='catalogo'), 'outline') }}
+    </div>
   </div>
 </section>
 {% endblock %}
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/catalog_experience.js',v=3) }}" defer></script>
+<script src="{{ url_for('static', filename='js/catalog_experience.js',v=4) }}" defer></script>
 {% if compra_pendiente %}<script src="{{ url_for('static', filename='js/hold_timer.js') }}" defer></script>{% endif %}
 {% endblock %}
