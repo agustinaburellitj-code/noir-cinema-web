@@ -4,6 +4,8 @@ Rediseño personal de un proyecto integrador grupal de la Facultad de Ingenierí
 
 Esta versión es una demostración académica: no procesa pagos reales.
 
+Repositorio complementario: [NOIR Cinema API](https://github.com/agustinaburellitj-code/noir-cinema-api).
+
 Frontend del sistema NOIR Cinema, desarrollado con Flask y templates Jinja.
 La comunicación con el backend se realiza desde Python mediante `requests`.
 
