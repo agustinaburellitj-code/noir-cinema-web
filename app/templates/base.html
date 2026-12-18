@@ -3,24 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Cine Paradiso{% endblock %}</title>
+    <title>{% block title %}NOIR Cinema{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='Imagenes/favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/perfil.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/preguntas_frecuentes.css') }}">
     {% block extra_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/noir.css') }}">
 </head>
-<body>
+<body class="{% if request.blueprint == 'admin' %}noir-admin{% else %}noir-customer{% endif %}">
     <div class="layout-principal">
     <div class="contenido-principal">
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{{ url_for('cliente.cartelera') }}">
-                <img class="brand-logo" src="{{ url_for('static', filename='Imagenes/logo-cine-paradiso.svg') }}" alt="" width="46" height="46">
-                <div class="brand-texto">
-                    Cine Paradiso
-                    <span>Una historia en cada pantalla</span>
-                </div>
+                <img class="brand-logo" src="{{ url_for('static', filename='Imagenes/logo-noir.svg') }}" alt="" width="46" height="46">
+                <div class="brand-texto">NOIR <span>CINEMA</span></div>
             </a>
             <nav class="main-nav" aria-label="Navegación principal">
                 <a{% if request.endpoint == 'cliente.cartelera' %} class="active"{% endif %} href="{{ url_for('cliente.cartelera') }}">Cartelera</a>
@@ -55,8 +53,8 @@
     </main>
     <footer class="site-footer" id="sucursales">
         <div>
-            <a class="footer-brand" href="{{ url_for('cliente.cartelera') }}">Cine Paradiso</a>
-            <p>Historias que merecen verse en pantalla grande.</p>
+            <a class="footer-brand" href="{{ url_for('cliente.cartelera') }}">NOIR Cinema</a>
+            <p>El cine, en su mejor expresión.</p>
         </div>
         <div>
             <strong>Información</strong>
@@ -64,11 +62,10 @@
             <a href="{{ url_for('cliente.terminos_condiciones') }}">Términos y condiciones</a>
         </div>
         <div>
-            <strong>Contacto</strong>
-            <span>contacto@cineparadiso.com</span>
-            <span>@cineparadiso</span>
+            <strong>Proyecto de demostración</strong>
+            <span>Práctica académica · Sin pagos reales</span>
         </div>
-        <p class="copyright">© 2026 Cine Paradiso. Todos los derechos reservados.</p>
+        <p class="copyright">NOIR Cinema · Proyecto de portfolio</p>
     </footer>
     </div>
     {% if not session.get('usuario') %}
