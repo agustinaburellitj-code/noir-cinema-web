@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/preguntas_frecuentes.css') }}">
     {% block extra_styles %}{% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/noir.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/experience.css', v=2) }}">
 </head>
 <body class="{% if request.blueprint == 'admin' %}noir-admin{% else %}noir-customer{% endif %}">
     <div class="layout-principal">
@@ -48,7 +49,7 @@
             </nav>
         </div>
     </header>
-    <main class="page-shell">
+    <main class="page-shell {% block page_class %}{% endblock %}">
         {% block content %}{% endblock %}
     </main>
     <footer class="site-footer" id="sucursales">
