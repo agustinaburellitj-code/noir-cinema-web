@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Carrito de compra | Cine Paradiso{% endblock %}
+{% block title %}Carrito de compra | NOIR Cinema{% endblock %}
 {% block content %}
 {#
     Flask obtuvo estos datos desde la API y los renderiza con Jinja.
@@ -45,10 +45,10 @@
         <article class="checkout-movie">
             <div class="checkout-mini-poster">
                 {% if compra.poster_url %}
-                <img src="{{ compra.poster_url }}" alt="Póster de {{ compra.pelicula }}">
+                <img src="{{ compra.poster_url|noir_poster }}" alt="Póster de {{ compra.pelicula }}">
                 {% endif %}
                 <span>{{ compra.clasificacion }}</span>
-                {% if not compra.poster_url %}<strong aria-hidden="true">CP</strong>{% endif %}
+                {% if not compra.poster_url %}<strong aria-hidden="true">N</strong>{% endif %}
             </div>
             <div>
                 <p class="checkout-item-label">Película y función</p>

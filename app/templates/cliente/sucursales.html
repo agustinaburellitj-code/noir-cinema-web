@@ -1,18 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Sucursales | Cine Paradiso{% endblock %}
+{% block title %}Sucursales | NOIR Cinema{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/sucursales.css') }}">
 <section class="sucursales-container">
     <h1 class="page-title">Sucursales</h1>
+    <p>Ubicaciones ficticias utilizadas en la demostración académica.</p>
 
     <div class="sucursales-list">
         {% for sucursal in sucursales %}
         <article class="sucursal-card">
-            <div class="sucursal-image-wrapper">
-                <img src="{{ url_for('static', filename='Imagenes/' + sucursal.imagen) }}" alt="Foto de {{ sucursal.nombre }}" class="sucursal-image">
-            </div>
             <div class="sucursal-info">
                 <div class="sucursal-text">
                     <h2 class="sucursal-nombre">{{ sucursal.nombre }}</h2>

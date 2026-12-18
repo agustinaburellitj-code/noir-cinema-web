@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Seleccionar butacas | Cine Paradiso{% endblock %}
+{% block title %}Seleccionar butacas | NOIR Cinema{% endblock %}
 {% block content %}
 {#
     Flask consulta mediante api_client:
@@ -35,7 +35,7 @@
 <p class="seats-selection-help" role="alert">{{ error }}</p>
 {% else %}
 <form
-    class="seats-layout"
+    class="seats-layout" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}"
     action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}"
     method="post"
 >
@@ -71,6 +71,7 @@
                         type="checkbox"
                         value="{{ butaca.id }}"
                         data-seat-id="{{ butaca.id }}"
+                        data-seat-code="{{ butaca.fila }}{{ butaca.numero }}"
                         {% if not butaca.disponible %}disabled{% endif %}
                     >
                     <label
@@ -113,7 +114,7 @@
             </div>
             <div>
                 <dt>Disponibilidad</dt>
-                <dd>{{ butacas_libres }} de {{ total_butacas }}</dd>
+                <dd data-seat-availability>{{ butacas_libres }} de {{ total_butacas }}</dd>
             </div>
             <div>
                 <dt>Precio por entrada</dt>
@@ -121,9 +122,13 @@
             </div>
         </dl>
 
-        <p class="seats-selection-help">
-            <a href="{{ url_for('cliente.seleccionar_butacas', funcion_id=funcion.id) }}">Actualizar disponibilidad</a>
-        </p>
+        <div class="noir-seat-selection" aria-live="polite">
+            <p>Butacas seleccionadas</p>
+            <strong id="selected-seats">Ninguna seleccionada</strong>
+            <div class="noir-seat-total"><p>Total entradas</p><strong id="selected-total">$0</strong></div>
+        </div>
+        <p class="seats-selection-help" id="seat-status" role="status">La disponibilidad se actualiza automáticamente.</p>
+        <p class="seats-selection-help"><a href="{{ url_for('cliente.seleccionar_butacas', funcion_id=funcion.id) }}">Actualizar disponibilidad</a></p>
 
         {#
             La selección continúa siempre por Candy. Allí el usuario puede
@@ -135,3 +140,7 @@
 {% endif %}
 {% endblock %}
 
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/seat_selection.js') }}" defer></script>
+{% endblock %}

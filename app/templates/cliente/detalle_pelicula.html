@@ -5,7 +5,7 @@
     {% else %}
         Detalle de película
     {% endif %}
-    | Cine Paradiso
+    | NOIR Cinema
 {% endblock %}
 {% block extra_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/seleccion_pelicula.css') }}">
@@ -20,17 +20,15 @@
 {% endif %}
 {% if pelicula %}
 <section class="movie-detail-hero" aria-labelledby="movie-detail-title">
-    <div class="movie-detail-poster"
-         {% if pelicula.poster_url %}
-         style="background-image: url('{{ pelicula.poster_url }}');"
-         {% endif %}>
-
+    <div class="movie-detail-poster noir-detail-poster">
+        {% if pelicula.poster_url %}
+            <img src="{{ pelicula.poster_url|noir_poster }}" alt="Póster de {{ pelicula.titulo }}">
+        {% else %}
+            <span class="noir-poster-placeholder">{{ pelicula.titulo }}</span>
+        {% endif %}
         <span class="rating">{{ pelicula.clasificacion }}</span>
-        <span class="movie-detail-poster-mark" aria-hidden="true">CP</span>
-        <span class="movie-detail-poster-title">{{ pelicula.titulo }}</span>
     </div>
     <div class="movie-detail-copy">
-        <p class="eyebrow">Ahora en cartelera</p>
         <h1 id="movie-detail-title">{{ pelicula.titulo }}</h1>
         <div class="movie-detail-meta">
             <span>{{ pelicula.generos | join(' · ') }}</span>
@@ -53,7 +51,7 @@
         <p>Seleccioná una sucursal y un horario para continuar con las butacas.</p>
     </div>
     <form class="movie-filters showtime-filters" action="{{ url_for('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}" method="get">
-        {% for campo in ['categoria', 'genero'] %}
+        {% for campo in ['categoria', 'genero', 'local_id', 'fecha'] %}
         {% for valor in request.args.getlist(campo) %}
         <input type="hidden" name="{{ campo }}" value="{{ valor }}">
         {% endfor %}
@@ -86,9 +84,11 @@
           method="GET"
           action="{{ url_for('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">
 
-        {% if local_id %}
-        <input type="hidden" name="local_id" value="{{ local_id }}">
-        {% endif %}
+        {% for campo in ['local_id', 'categoria', 'genero', 'formato', 'idioma'] %}
+        {% for valor in request.args.getlist(campo) %}
+        <input type="hidden" name="{{ campo }}" value="{{ valor }}">
+        {% endfor %}
+        {% endfor %}
 
         <label for="fecha">Seleccioná el día de tu función</label>
 

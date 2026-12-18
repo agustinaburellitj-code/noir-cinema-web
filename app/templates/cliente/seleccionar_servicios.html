@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Candy | Cine Paradiso{% endblock %}
+{% block title %}Candy | NOIR Cinema{% endblock %}
 {% block content %}
 {% if en_compra %}
 <nav class="purchase-steps" aria-label="Progreso de la compra">
@@ -26,43 +26,26 @@
 
 <section class="candy-heading" aria-labelledby="candy-title"> 
     <div>
-        <p class="eyebrow">Candy Cine Paradiso</p>
-        <h1 id="candy-title">El mejor acompañamiento para tu película</h1>
+        <p class="eyebrow">Candy Bar</p>
+        <h1 id="candy-title">Elegí tus snacks</h1>
     </div>
     <p>Elegí tus productos favoritos y retiralos en el cine sin hacer fila.</p>
 </section>
 
-<section class="candy-promo" aria-label="Promoción destacada">
-    {#
-        Estas flechas son controles visuales del mockup. Si se implementa el
-        carrusel, podrá utilizar JavaScript local para cambiar promociones,
-        pero no fetch ni consumo directo de la API desde el navegador.
-    #}
-    <button class="candy-promo-arrow candy-promo-arrow-left" type="button" aria-label="Promoción anterior">‹</button>
+{% if not en_compra %}
+<section class="candy-promo noir-candy-intro">
     <div class="candy-promo-copy">
-        <p class="eyebrow">Promo de la semana</p>
-        <h2>Más cine,<br>más sabor.</h2>
-        <p>Disfrutá un combo grande y compartí la experiencia Paradiso.</p>
-        <a href="#productos-candy">Ver productos</a>
+        <h2>El cine también se disfruta a bocados.</h2>
+        <a href="#productos-candy">Ver productos ↓</a>
     </div>
-    <div class="candy-promo-art" aria-hidden="true">
-        <span class="popcorn-box">CP</span>
-        <span class="drink-cup">CP</span>
-    </div>
-    <button class="candy-promo-arrow candy-promo-arrow-right" type="button" aria-label="Siguiente promoción">›</button>
 </section>
+{% endif %}
 
 {#
     Las categorías deberán filtrar los productos ya entregados por Flask.
     El navegador no debe consultar el backend directamente para filtrarlos.
 #}
-<nav class="candy-categories" aria-label="Categorías de Candy">
-    {% for categoria in categorias %}
-    <a{% if loop.first %} class="active"{% endif %} href="#productos-candy">
-        <span aria-hidden="true">★</span>{{ categoria }}
-    </a>
-    {% endfor %}
-</nav>
+
 
 <section class="candy-products" id="productos-candy" aria-labelledby="products-title">
     <div class="candy-products-heading">

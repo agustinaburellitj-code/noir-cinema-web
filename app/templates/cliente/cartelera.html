@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Cartelera | Cine Paradiso{% endblock %}
+{% block title %}Cartelera | NOIR Cinema{% endblock %}
 {% block extra_styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/configuracion.css') }}">
 {% endblock %}
@@ -38,37 +38,31 @@
 </section>
 {% endif %}
 
-<section class="banner-principal" aria-labelledby="banner-principal-title">
-    <div class="banner-principal-content">
-        <p class="eyebrow">Esta semana en Cine Paradiso</p>
-        <h1 id="banner-principal-title">Viví el cine.<br>Sentí cada historia.</h1>
-        <p>Estrenos, clásicos y experiencias para disfrutar en la mejor pantalla.</p>
-        <a class="primary-button" href="#cartelera">Ver cartelera</a>
-    </div>
-    <div class="banner-principal-art" aria-hidden="true">
-        <span class="film-frame frame-one"></span>
-        <span class="film-frame frame-two"></span>
-        <span class="play-symbol">▶</span>
+<section class="noir-hero" aria-labelledby="banner-principal-title">
+    <div class="noir-hero-inner">
+        <p class="noir-kicker">NOIR Cinema</p>
+        <h1 id="banner-principal-title">El cine.<br><em>Como nunca antes.</em></h1>
+        <p>Elegí tu historia, encontrá tu lugar y disfrutá de la gran pantalla.</p>
+        <a class="primary-button" href="#cartelera">Explorar cartelera <span aria-hidden="true">↓</span></a>
     </div>
 </section>
 
 <section class="section-heading" id="cartelera">
     <div>
-        <p class="eyebrow">Ahora en pantalla</p>
-        <h2>Películas en cartelera</h2>
+        <h2>En cartelera</h2>
     </div>
-    <p>Elegí tu película, función y sala favorita.</p>
+    {% if peliculas %}<p>{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %} disponible{% if peliculas|length != 1 %}s{% endif %}</p>{% endif %}
 </section>
 
 <nav class="config-options" aria-label="Preferencias de cartelera">
     <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_formato') }}">
-        Formato <span aria-hidden="true">›</span>
+        Formato{% if request.args.getlist('formato') %} ({{ request.args.getlist('formato')|length }}){% endif %} <span aria-hidden="true">⌄</span>
     </a>
     <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_idioma') }}">
-        Idioma <span aria-hidden="true">›</span>
+        Idioma{% if request.args.getlist('idioma') %} ({{ request.args.getlist('idioma')|length }}){% endif %} <span aria-hidden="true">⌄</span>
     </a>
     <a class="config-trigger" href="{{ url_con_filtros('cliente.configurar_categoria') }}">
-        Categoría <span aria-hidden="true">›</span>
+        Categoría{% if request.args.getlist('categoria') %} ({{ request.args.getlist('categoria')|length }}){% endif %} <span aria-hidden="true">⌄</span>
     </a>
 </nav>
 
@@ -99,6 +93,7 @@
     </label>
 
     <button type="submit">Aplicar filtros</button>
+    {% if request.args %}<a class="clear-filters" href="{{ url_for('cliente.cartelera') }}">Limpiar filtros</a>{% endif %}
 
 </form>
 
@@ -108,14 +103,14 @@
     {% elif peliculas %}
         {% for pelicula in peliculas %}
         <article class="movie-card">
-            <a class="movie-poster poster-space"
-               {% if pelicula.poster_url %}
-               style="background-image: url('{{ pelicula.poster_url }}');"
-               {% endif %}
+            <a class="noir-poster" aria-label="Ver funciones de {{ pelicula.titulo }}"
                href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}">
+                {% if pelicula.poster_url %}
+                    <img src="{{ pelicula.poster_url|noir_poster }}" alt="" loading="lazy" decoding="async">
+                {% else %}
+                    <span class="noir-poster-placeholder">{{ pelicula.titulo }}</span>
+                {% endif %}
                 <span class="rating">{{ pelicula.clasificacion }}</span>
-                <span class="poster-mark" aria-hidden="true">CP</span>
-                <span class="poster-title">{{ pelicula.titulo }}</span>
             </a>
             <div class="movie-info">
                 <p>
@@ -126,7 +121,7 @@
                 </p>
                 <h3>{{ pelicula.titulo }}</h3>
                 <a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}">
-                    Ver funciones <span aria-hidden="true">→</span>
+                    Ver funciones <span aria-hidden="true">↗</span>
                 </a>
             </div>
         </article>
@@ -138,11 +133,10 @@
 
 <section class="promo-banner">
     <div>
-        <p class="eyebrow">Experiencia Paradiso</p>
-        <h2>Tu película sabe mejor con un buen combo.</h2>
-        <p>Elegí tus productos antes de llegar y retiralos sin hacer fila.</p>
+        <h2>El complemento perfecto.</h2>
+        <p>Comprá tus snacks con anticipación y disfrutá la función.</p>
     </div>
-    <a class="secondary-button" href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}">Conocer Candy</a>
+    <a class="secondary-button" href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}">Explorar Candy</a>
 </section>
 
 {% if estrenos %}
@@ -158,7 +152,7 @@
         <div>
             <span>{{ pelicula.genero }}</span>
             <h3>{{ pelicula.titulo }}</h3>
-            <p>Muy pronto en Cine Paradiso</p>
+            <p>Muy pronto en NOIR Cinema</p>
         </div>
     </article>
     {% endfor %}
