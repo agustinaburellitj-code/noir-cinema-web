@@ -54,3 +54,15 @@ sin asumir que el estado visual sea la fuente de verdad.
 - No se modificó el contrato HTTP de la API ni se sustituyeron las reservas, JWT, QR o pago ficticio.
 
 Vista previa local con datos simulados: `python -m tests.preview_noir` (puerto 5006). No permite compras reales.
+
+## Segunda iteración del diseño
+
+La cartelera tiene una cabecera de ancho completo que destacará las películas disponibles con transiciones controlables, y filtros desplegables en la misma barra de navegación del catálogo. El mapa de butacas sigue consultando al backend, pero no anuncia actualizaciones rutinarias: solo informa conflictos de selección o fallos persistentes de conexión.
+
+Imágenes panorámicas originales generadas para las películas de demostración Horizonte final y Código nocturno. El usuario puede pausar el carrusel; la reproducción automática se deshabilita cuando el sistema solicita reducir movimiento.
+
+Pruebas de lógica JavaScript sin dependencias (Node.js):
+
+```bash
+node --test tests/test_seat_selection.js
+```
