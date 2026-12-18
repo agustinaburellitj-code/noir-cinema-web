@@ -1,6 +1,10 @@
-# Cine Paradiso Web
+# NOIR Cinema | Web
 
-Frontend del sistema Cine Paradiso, desarrollado con Flask y templates Jinja.
+Rediseño personal de un proyecto integrador grupal de la Facultad de Ingeniería (UBA). Se conserva la arquitectura original, el historial y sus aportes. Repositorio de origen: [Kuperph7/cine-paradiso-web](https://github.com/Kuperph7/cine-paradiso-web).
+
+Esta versión es una demostración académica: no procesa pagos reales.
+
+Frontend del sistema NOIR Cinema, desarrollado con Flask y templates Jinja.
 La comunicación con el backend se realiza desde Python mediante `requests`.
 
 ## Preparación local
@@ -38,3 +42,13 @@ butacas. Si el usuario vuelve a la cartelera antes de decidir, la API informa
 la reserva activa y el inicio muestra “Continuar con la compra”. El mapa
 actualiza la disponibilidad cada ocho segundos y maneja los conflictos `409`
 sin asumir que el estado visual sea la fuente de verdad.
+
+## Primera etapa del rediseño
+
+- Identidad NOIR, tema carbón y champagne en `app/static/css/noir.css`.
+- Cartelera, detalle de película, selección de butacas, Candy y resumen/pago.
+- Pósteres ilustrativos originales, generados para las cuatro películas ficticias del catálogo local. Los pósteres importados de APIs externas se conservan.
+- `seat_selection.js` actualiza los lugares y el total estimado; la API sigue siendo la fuente de verdad y retiene/valida las butacas.
+- No se modificó el contrato HTTP de la API ni se sustituyeron las reservas, JWT, QR o pago ficticio.
+
+Vista previa local con datos simulados: `python -m tests.preview_noir` (puerto 5006). No permite compras reales.
