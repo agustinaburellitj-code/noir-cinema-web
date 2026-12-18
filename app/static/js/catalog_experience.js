@@ -29,6 +29,24 @@
       if (current) { current.open = false; current.querySelector('summary').focus(); event.preventDefault(); }
     });
   }
+  // Search the server-rendered result set; filters still go through Flask.
+  const search = document.querySelector('[data-catalog-search]');
+  if (search) {
+    const films = Array.from(document.querySelectorAll('[data-catalog-film]'));
+    const count = document.querySelector('[data-catalog-count]');
+    const empty = document.querySelector('[data-catalog-empty]');
+    const normalize = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es');
+    search.addEventListener('input', () => {
+      const query = normalize(search.value.trim());
+      let visible = 0;
+      films.forEach(film => {
+        film.hidden = !normalize(film.dataset.title).includes(query);
+        if (!film.hidden) visible++;
+      });
+      count.textContent = visible + (visible === 1 ? ' película' : ' películas');
+      empty.hidden = visible !== 0;
+    });
+  }
   const carousel = document.querySelector('[data-film-carousel]');
   if (!carousel) return;
   const slides = Array.from(carousel.querySelectorAll('[data-film-slide]'));
@@ -37,6 +55,7 @@
   nav.hidden = false;
   const dots = Array.from(nav.querySelectorAll('[data-film-index]'));
   const pause = nav.querySelector('[data-film-pause]');
+  const current = nav.querySelector('[data-film-current]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, playing = !reduced.matches, timer, hovering = false, focused = false;
   function show(i) {
@@ -48,12 +67,13 @@
       slide.inert = !active;
     });
     dots.forEach((dot, j) => dot.setAttribute('aria-pressed', String(j === index)));
+    if (current) current.textContent = String(index + 1).padStart(2, '0');
   }
   function schedule() {
     clearTimeout(timer);
     if (playing && !hovering && !focused && !document.hidden) timer = setTimeout(() => {
       show(index + 1); schedule();
-    }, 6500);
+    }, 8000);
   }
   function updatePlayback() {
     pause.textContent = playing ? 'Ⅱ' : '▶';
