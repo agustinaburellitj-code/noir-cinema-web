@@ -97,3 +97,17 @@ def test_studio_public_assets_served_locally():
                  'fonts/noir-body.woff', 'Imagenes/hero-ultima.webp',
                  'Imagenes/hero-verano.webp', 'Imagenes/candy-editorial.webp'):
         assert client.get('/static/' + path).status_code == 200
+
+
+def test_catalog_integrates_screen_transport_and_programme():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        response = app.test_client().get('/')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'class="premiere" data-film-carousel' in html
+    assert 'data-film-progress' in html
+    assert html.count('data-catalog-search') == 1
+    assert 'class="catalog-heading"' in html
+    assert 'class="program-action"' in html
+    assert 'studio.css?v=4' in html
+    assert 'catalog_experience.js?v=4' in html
