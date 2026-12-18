@@ -1,0 +1,19 @@
+<header class="studio-header">
+  <div class="studio-header-inner wrap">
+    <a class="studio-brand" href="{{ url_for('cliente.cartelera') }}" aria-label="NOIR Cinema — inicio">NOIR<small>CINEMA</small></a>
+    <nav class="studio-nav" aria-label="Navegación principal">
+      <a href="{{ url_for('cliente.cartelera') }}" {% if request.endpoint in ['cliente.cartelera','cliente.configurar_idioma','cliente.configurar_categoria','cliente.configurar_formato','cliente.detalle_pelicula'] %}aria-current="page"{% endif %}>Cartelera</a>
+      {% set reserva_compra_id = reserva_id|default('', true) %}
+      <a href="{{ url_for('cliente.seleccionar_servicios', reserva_id=reserva_compra_id) if reserva_compra_id else url_for('cliente.seleccionar_servicios', vista='catalogo') }}" {% if request.endpoint == 'cliente.seleccionar_servicios' %}aria-current="page"{% endif %}>Candy</a>
+      <a href="{{ url_for('cliente.sucursales') }}" {% if request.endpoint == 'cliente.sucursales' %}aria-current="page"{% endif %}>Sucursales</a>
+    </nav>
+    <div class="studio-account">
+      <a class="studio-tickets" href="{{ url_for('cliente.mis_entradas') }}">Mis entradas</a>
+      {% if session.get('usuario') %}
+      <a class="studio-signin profile-link-user{% if request.endpoint == 'auth.perfil' %} active{% endif %}" href="{{ url_for('auth.perfil') }}"><span class="profile-link-avatar" aria-hidden="true">{{ session['usuario']['nombre'][:1]|upper }}</span><span class="profile-link-name">{{ session['usuario']['nombre'] }}</span></a>
+      {% else %}
+      <a class="studio-signin profile-link-login{% if request.endpoint == 'auth.login' %} active{% endif %}" href="{{ url_for('auth.login') }}">Ingresar <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </div>
+</header>

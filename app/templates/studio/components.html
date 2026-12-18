@@ -1,0 +1,29 @@
+{% macro action(label, url, style='primary', arrow='↗') %}
+<a class="studio-btn studio-btn--{{ style }}" href="{{ url }}">{{ label }} <span aria-hidden="true">{{ arrow }}</span></a>
+{% endmacro %}
+
+{% macro steps(current) %}
+<nav class="studio-steps" aria-label="Progreso de la compra">
+  {% for label in ['Función','Butacas','Candy','Resumen','Pago'] %}
+  <span aria-label="{{ loop.index }}. {{ label }}" class="{% if loop.index < current %}is-done{% elif loop.index == current %}is-current{% endif %}" {% if loop.index == current %}aria-current="step"{% endif %}>
+    <span class="step-number" aria-hidden="true">{% if loop.index < current %}✓{% else %}{{ loop.index }}{% endif %}</span>
+    <span>{{ label }}</span>
+  </span>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro filter_group(campo, titulo, valores, elegidos) %}
+<details class="filter-dropdown" data-filter-dropdown {% if request.endpoint == 'cliente.configurar_' ~ campo %}open{% endif %}>
+  <summary{% if elegidos %} class="has-selection"{% endif %}>{{ titulo }} <span class="filter-count" data-filter-count {% if not elegidos %}hidden{% endif %}>{{ elegidos|length }}</span><span class="filter-chevron" aria-hidden="true"></span></summary>
+  <div class="filter-menu">
+    <fieldset>
+      <legend>{{ titulo }}</legend>
+      {% for valor in valores %}
+      <label class="filter-option"><input type="checkbox" name="{{ campo }}" value="{{ valor }}"{% if valor in elegidos %} checked{% endif %}><span>{{ valor }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <div class="filter-menu-actions"><button type="button" data-filter-clear>Limpiar</button><button type="submit" class="filter-apply">Aplicar</button></div>
+  </div>
+</details>
+{% endmacro %}

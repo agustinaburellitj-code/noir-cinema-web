@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <title>{% block title %}NOIR Cinema{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='Imagenes/favicon.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/noir-display.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/noir-body.woff') }}" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css', v=3) }}">
+  {% block extra_styles %}{% endblock %}
+</head>
+<body class="studio">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  {% include "studio/header.html" %}
+  <main id="contenido" class="studio-main {% block page_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="studio-footer">
+    <div class="studio-footer-main wrap">
+      <a class="studio-brand" href="{{ url_for('cliente.cartelera') }}" aria-label="NOIR Cinema — inicio">NOIR<small>CINEMA</small></a>
+      <nav aria-label="Información del cine">
+        <a href="{{ url_for('cliente.sucursales') }}">Sucursales</a>
+        <a href="{{ url_for('cliente.preguntas_frecuentes') }}">Preguntas frecuentes</a>
+        <a href="{{ url_for('cliente.terminos_condiciones') }}">Términos y condiciones</a>
+      </nav>
+      <p>Proyecto académico<br>Sin pagos reales</p>
+    </div>
+  </footer>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
