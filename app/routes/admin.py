@@ -160,7 +160,7 @@ def renderizar_peliculas(formulario=None, errores_formulario=None, abrir_formula
     peliculas_externas = []
     errores = []
     errores_externos = []
-    mensaje_error = "No pudimos cargar las películas de Cine Paradiso. Intentá nuevamente."
+    mensaje_error = "No pudimos cargar las películas de NOIR Cinema. Intentá nuevamente."
 
     try:
         respuesta = api_get(

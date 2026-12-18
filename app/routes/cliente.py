@@ -106,7 +106,7 @@ def _cargar_contexto_funcion(funcion_id):
         "hora_fin_estacionamiento": (
             fecha_hora + timedelta(hours=3)
         ).strftime("%H:%M"),
-        "sucursal": funcion_publicada.get("local_nombre", "Cine Paradiso"),
+        "sucursal": funcion_publicada.get("local_nombre", "NOIR Cinema"),
         "sala": funcion_publicada.get(
             "sala_nombre", f"Sala {funcion_api['sala_id']}"
         ),
@@ -258,9 +258,9 @@ def renderizar_cartelera(template):
     local_id = request.args.get("local_id", "").strip()
 
     locales = [
-        {"id": 1, "nombre": "Cine Paradiso Centro"},
-        {"id": 2, "nombre": "Cine Paradiso Norte"},
-        {"id": 3, "nombre": "Cine Paradiso Puerto"}
+        {"id": 1, "nombre": "NOIR Cinema Centro"},
+        {"id": 2, "nombre": "NOIR Cinema Norte"},
+        {"id": 3, "nombre": "NOIR Cinema Puerto"}
     ]
 
     parametros = {}
@@ -1356,27 +1356,9 @@ def sucursales():
     # integrar esta pantalla, el equipo deberá confirmar su origen sin inventar
     # una ruta que no exista en Swagger.
     lista_sucursales = [
-        {
-            "nombre": "Sede Central",
-            "direccion": "Av. Corrientes 1234, CABA",
-            "descripcion": "Salas 3D/4D, estacionamiento propio y acceso accesible.",
-            "imagen": "sucursal_central.jpg",
-            "mapa_url": "https://maps.google.com"
-        },
-        {
-            "nombre": "Sede Belgrano",
-            "direccion": "Av. Cabildo 2345, CABA",
-            "descripcion": "Sonido Dolby Atmos, candy bar extendido y zona VIP.",
-            "imagen": "sucursal_belgrano.jpg",
-            "mapa_url": "https://maps.google.com"
-        },
-        {
-            "nombre": "Sede Palermo",
-            "direccion": "Av. Santa Fe 3456, CABA",
-            "descripcion": "Proyección IMAX, patio gastronómico y estacionamiento.",
-            "imagen": "sucursal_palermo.jpg",
-            "mapa_url": "https://maps.google.com"
-        }
+        {"nombre": "NOIR Cinema Centro", "direccion": "Av. Corrientes 1234, CABA", "descripcion": "Sucursal de demostración"},
+        {"nombre": "NOIR Cinema Norte", "direccion": "Av. Cabildo 2345, CABA", "descripcion": "Sucursal de demostración"},
+        {"nombre": "NOIR Cinema Puerto", "direccion": "Av. Alicia Moreau de Justo 850, CABA", "descripcion": "Sucursal de demostración"},
     ]
     return render_template("cliente/sucursales.html", sucursales=lista_sucursales)
 
