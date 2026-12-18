@@ -57,7 +57,14 @@
   const pause = nav.querySelector('[data-film-pause]');
   const current = nav.querySelector('[data-film-current]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, playing = !reduced.matches, timer, hovering = false, focused = false;
+  const duration = 6000;
+  const progress = nav.querySelector('[data-film-progress]');
+  let index = 0;
+  let playing = !reduced.matches;
+  let timer;
+  let progressAnimation;
+  let actionHovered = false;
+  let slideFocused = false;
   function show(i) {
     index = (i + slides.length) % slides.length;
     slides.forEach((slide, j) => {
@@ -71,9 +78,21 @@
   }
   function schedule() {
     clearTimeout(timer);
-    if (playing && !hovering && !focused && !document.hidden) timer = setTimeout(() => {
-      show(index + 1); schedule();
-    }, 8000);
+    progressAnimation?.cancel();
+    const rotating = playing && !actionHovered && !slideFocused && !document.hidden;
+    carousel.classList.toggle('is-rotating', rotating);
+    if (!rotating) return;
+    // The visual timeline and the actual transition share one duration.
+    if (progress?.animate && !reduced.matches) {
+      progressAnimation = progress.animate(
+        [{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}],
+        {duration, easing: 'linear', fill: 'forwards'}
+      );
+    }
+    timer = setTimeout(() => {
+      show(index + 1);
+      schedule();
+    }, duration);
   }
   function updatePlayback() {
     pause.textContent = playing ? 'Ⅱ' : '▶';
@@ -81,15 +100,27 @@
     carousel.classList.toggle('is-playing', playing);
     schedule();
   }
-  function manual(i) { playing = false; show(i); updatePlayback(); }
+  // Choosing a slide restarts its timer without changing the playback preference.
+  function manual(i) { actionHovered = false; show(i); schedule(); }
   dots.forEach((dot, j) => dot.addEventListener('click', () => manual(j)));
   nav.querySelector('[data-film-prev]').addEventListener('click', () => manual(index - 1));
   nav.querySelector('[data-film-next]').addEventListener('click', () => manual(index + 1));
   pause.addEventListener('click', () => { playing = !playing; updatePlayback(); });
-  carousel.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
-  carousel.addEventListener('pointerleave', () => { hovering = false; schedule(); });
-  carousel.addEventListener('focusin', () => { focused = true; schedule(); });
-  carousel.addEventListener('focusout', e => { if (!carousel.contains(e.relatedTarget)) { focused = false; schedule(); } });
+  // A pointer resting on the artwork should not stop automatic playback.
+  // Pause only over actionable slide links, so they never move under the mouse.
+  slides.forEach(slide => {
+    slide.querySelectorAll('a, button').forEach(control => {
+      control.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse') { actionHovered = true; schedule(); }
+      });
+      control.addEventListener('pointerleave', () => { actionHovered = false; schedule(); });
+    });
+  });
+  // Never make a focused slide inaccessible while someone is using its link.
+  // The transport controls are persistent, so they can keep focus during playback.
+  const inSlide = target => !!target && slides.some(slide => slide.contains(target));
+  carousel.addEventListener('focusin', e => { slideFocused = inSlide(e.target); schedule(); });
+  carousel.addEventListener('focusout', e => { slideFocused = inSlide(e.relatedTarget); schedule(); });
   document.addEventListener('visibilitychange', schedule);
   reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; updatePlayback(); } });
   show(0); updatePlayback();
