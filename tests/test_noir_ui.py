@@ -34,3 +34,44 @@ def test_noir_poster_preserves_imported_urls():
         resolve = app.jinja_env.filters['noir_poster']
         assert resolve('https://example.test/movie.jpg') == 'https://example.test/movie.jpg'
         assert resolve('https://placehold.co/500x750/0b1630/ffffff?text=Horizonte+final') == '/static/Imagenes/poster-horizonte-final.webp'
+
+
+def test_catalog_filters_are_inline_and_keep_existing_query():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        response = app.test_client().get('/configuracion/idioma?formato=2D&idioma=Subtitulada&local_id=1')
+    text = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'data-catalog-filters' in text
+    assert 'config-sidebar' not in text
+    assert 'config-dismiss' not in text
+    assert text.count('data-filter-dropdown') == 3
+    assert 'name="idioma" value="Subtitulada" checked' in text
+    assert 'name="formato" value="2D" checked' in text
+    assert 'data-film-slide' in text
+    assert 'hero-horizonte.webp' in text
+    assert 'hero-codigo.webp' in text
+    assert 'catalog_experience.js' in text
+
+
+def test_empty_catalog_does_not_advertise_unavailable_films():
+    from tests.preview_noir import res
+    with patch('app.routes.cliente.api_get', return_value=res({'peliculas': []})):
+        response = app.test_client().get('/')
+    text = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert text.count('data-film-slide') == 3
+    assert 'Comprar entradas' not in text
+    assert 'No hay películas disponibles' in text
+    assert 'data-film-navigation' in text
+
+
+def test_seat_availability_is_quiet_until_actionable_problem():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        response = app.test_client().get('/funciones/11/butacas')
+    text = response.get_data(as_text=True)
+    assert 'id="seat-status" role="status" aria-live="polite"></p>' in text
+    assert 'data-seat-retry hidden' in text
+    assert 'La disponibilidad se actualiza automáticamente.' not in text
+    assert 'Actualizar disponibilidad' not in text
+    # The API still receives the real seat IDs and the original reservation endpoint.
+    assert 'action="/funciones/11/reservas"' in text
