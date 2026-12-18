@@ -1,163 +1,64 @@
-{% extends "base.html" %}
-{% block title %}
-    {% if pelicula %}
-        {{ pelicula.titulo }}
-    {% else %}
-        Detalle de película
-    {% endif %}
-    | NOIR Cinema
-{% endblock %}
-{% block extra_styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/seleccion_pelicula.css') }}">
-{% endblock %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import action, filter_group with context %}
+{% block title %}{{ pelicula.titulo if pelicula else 'Detalle de película' }} | NOIR Cinema{% endblock %}
+{% block page_class %}studio-detail wrap{% endblock %}
 {% block content %}
-<div class="movie-selection-page">
-<a class="movie-detail-back" href="{{ url_con_filtros('cliente.cartelera') }}">
-    <span aria-hidden="true">←</span> Volver a cartelera
-</a>
-{% if error %}
-<p role="alert">{{ error }}</p>
-{% endif %}
+<a class="back-link" href="{{ url_con_filtros('cliente.cartelera') }}">← Cartelera</a>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
 {% if pelicula %}
-<section class="movie-detail-hero" aria-labelledby="movie-detail-title">
-    <div class="movie-detail-poster noir-detail-poster">
-        {% if pelicula.poster_url %}
-            <img src="{{ pelicula.poster_url|noir_poster }}" alt="Póster de {{ pelicula.titulo }}">
-        {% else %}
-            <span class="noir-poster-placeholder">{{ pelicula.titulo }}</span>
-        {% endif %}
-        <span class="rating">{{ pelicula.clasificacion }}</span>
-    </div>
-    <div class="movie-detail-copy">
-        <h1 id="movie-detail-title">{{ pelicula.titulo }}</h1>
-        <div class="movie-detail-meta">
-            <span>{{ pelicula.generos | join(' · ') }}</span>
-            <span>{{ pelicula.duracion_minutos }} min</span>
-            <span>{{ pelicula.clasificacion }}</span>
-        </div>
-        <div class="movie-detail-synopsis">
-            <h2>Sinopsis</h2>
-            <p>{{ pelicula.sinopsis }}</p>
-        </div>
-
-    </div>
+{% set poster = pelicula.poster_url|noir_poster if pelicula.poster_url else '' %}
+{% set escenas = {'poster-horizonte-final.webp':'hero-horizonte.webp','poster-codigo-nocturno.webp':'hero-codigo.webp','poster-ultima-funcion.webp':'hero-ultima.webp','poster-verano-contigo.webp':'hero-verano.webp'} %}
+{% set escena = namespace(src=poster) %}
+{% for nombre, archivo in escenas.items() %}{% if nombre in poster %}{% set escena.src=url_for('static',filename='Imagenes/'~archivo) %}{% endif %}{% endfor %}
+<section class="detail-editorial">
+  <div class="detail-visual">
+    {% if escena.src %}<img src="{{ escena.src }}" alt="" width="1600" height="900" fetchpriority="high">{% endif %}
+    {% if poster %}<img class="detail-poster" src="{{ poster }}" alt="Póster de {{ pelicula.titulo }}" width="500" height="750">{% endif %}
+  </div>
+  <div class="detail-copy">
+    <p class="kicker"><span class="kicker-rule"></span> En cartelera</p>
+    <h1>{{ pelicula.titulo }}</h1>
+    <div class="premiere-meta"><span>{{ pelicula.generos|join(' / ') }}</span><span>{{ pelicula.duracion_minutos }} min</span><span class="age-label">{{ pelicula.clasificacion }}</span></div>
+    {% if pelicula.sinopsis %}<p>{{ pelicula.sinopsis }}</p>{% endif %}
+    {{ action('Elegir horario','#funciones',arrow='↓') }}
+  </div>
 </section>
-<section class="movie-showtimes" aria-labelledby="movie-showtimes-title">
-    <div class="movie-showtimes-heading">
-        <div>
-            <p class="eyebrow">Disponibilidad</p>
-            <h2 id="movie-showtimes-title">Elegí tu función</h2>
-        </div>
-        <p>Seleccioná una sucursal y un horario para continuar con las butacas.</p>
+<section id="funciones" class="schedule">
+  <div class="section-title"><h2>Elegí tu función</h2><span>{{ funciones|length }} función{% if funciones|length != 1 %}es{% endif %}</span></div>
+  {% if fechas_disponibles %}
+  <nav class="date-strip" aria-label="Día de la función">
+    {% for fecha in fechas_disponibles %}
+    <a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, fecha=fecha) }}" {% if fecha == fecha_seleccionada %}aria-current="date"{% endif %}><strong>{{ fecha[8:10] }}</strong><span>{{ fecha[5:7] }}/{{ fecha[0:4] }}</span></a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <form class="catalog-filters schedule-filters" action="{{ url_for('cliente.detalle_pelicula',pelicula_id=pelicula.id,_anchor='funciones') }}" method="get" data-catalog-filters>
+    {% for campo in ['categoria','genero','fecha'] %}{% for valor in request.args.getlist(campo) %}<input type="hidden" name="{{ campo }}" value="{{ valor }}">{% endfor %}{% endfor %}
+    {% if fechas_disponibles and not request.args.get('fecha') %}<input type="hidden" name="fecha" value="{{ fecha_seleccionada }}">{% endif %}
+    <label class="venue-select"><span>Sucursal</span><select name="local_id" aria-label="Sucursal"><option value="">Todas las sucursales</option>
+      {% for local in locales %}<option value="{{ local.id }}" {% if local.id|string == local_id|string %}selected{% endif %}>{{ local.nombre }}</option>{% endfor %}
+    </select></label>
+    <div class="catalog-disclosures">
+      {{ filter_group('formato','Formato',['2D','3D','4D','Confort'], filtros.formato) }}
+      {{ filter_group('idioma','Idioma',['Castellano','Subtitulada'], filtros.idioma) }}
     </div>
-    <form class="movie-filters showtime-filters" action="{{ url_for('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}" method="get">
-        {% for campo in ['categoria', 'genero', 'local_id', 'fecha'] %}
-        {% for valor in request.args.getlist(campo) %}
-        <input type="hidden" name="{{ campo }}" value="{{ valor }}">
-        {% endfor %}
-        {% endfor %}
-      
-        {% for campo, titulo, opciones in [
-            ('formato', 'Formato', ['2D', '3D', '4D', 'Confort']),
-            ('idioma', 'Idioma', ['Castellano', 'Subtitulada'])
-        ] %}
-        <fieldset>
-            <legend>{{ titulo }}</legend>
-            {% for opcion in opciones %}
-              <label class="showtime-filter-option">
-                <input type="checkbox" name="{{ campo }}" value="{{ opcion }}"{% if opcion in filtros[campo] %} checked{% endif %}>
-                {{ opcion }}
-              </label>
-            {% endfor %}
-        </fieldset>
-        {% endfor %}
-
-        <div class="showtime-filter-footer">
-            <p class="showtime-filter-help">Sin seleccionar formato o idioma, se muestran todas sus opciones disponibles.</p>
-            <button type="submit">Aplicar filtros</button>
-        </div>
-    </form>
-    
-    {% if fechas_disponibles %}
-
-    <form class="movie-date-filter"
-          method="GET"
-          action="{{ url_for('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">
-
-        {% for campo in ['local_id', 'categoria', 'genero', 'formato', 'idioma'] %}
-        {% for valor in request.args.getlist(campo) %}
-        <input type="hidden" name="{{ campo }}" value="{{ valor }}">
-        {% endfor %}
-        {% endfor %}
-
-        <label for="fecha">Seleccioná el día de tu función</label>
-
-        <select name="fecha"
-                id="fecha"
-                onchange="this.form.submit()">
-
-            {% for fecha in fechas_disponibles %}
-
-            <option value="{{ fecha }}"
-                {% if fecha == fecha_seleccionada %}selected{% endif %}>
-
-                {{ fecha[8:10] }}/{{ fecha[5:7] }}/{{ fecha[0:4] }}
-
-            </option>
-
-            {% endfor %}
-
-        </select>
-
-    </form>
-
-    {% else %}
-
-    <p class="empty-showtimes">
-        No hay funciones disponibles durante los próximos siete días.
-    </p>
-
-    {% endif %}
-
-    <div class="cinema-list">
-
-        {% if funciones %}
-        {% for funcion in funciones %}
-
-        <article class="cinema-showtimes">
-
-            <div class="cinema-info">
-                <h3>{{ funcion.local_nombre }}</h3>
-                <p>{{ funcion.sala_nombre }}</p>
-            </div>
-
-            <div class="showtime-list">
-
-                <a class="showtime-card"
-                   href="{{ url_for('cliente.seleccionar_butacas', funcion_id=funcion.id, nueva_compra=1) }}">
-
-                    <span class="showtime-date">{{ funcion.fecha }}</span>
-
-                    <strong>{{ funcion.hora }}</strong>
-                    <span>{{ funcion.formato or 'Formato sin especificar' }}</span>
-                    <span>{{ funcion.idioma or 'Idioma sin especificar' }}</span>
-                    <span>${{ "%.0f" | format(funcion.precio) }}</span>
-
-                </a>
-
-            </div>
-
-        </article>
-
-        {% endfor %}
-        {% else %}
-        <p class="empty-showtimes">
-            No hay funciones con los filtros seleccionados. Probá otra fecha, formato, idioma o sucursal.
-        </p>
-        {% endif %}
+    <button type="submit" class="filter-submit">Filtrar <span aria-hidden="true">↗</span></button>
+  </form>
+  {% for nombre, funciones_sede in funciones|groupby('local_nombre') %}
+  <article class="venue-row">
+    <div><h3>{{ nombre }}</h3><span>{{ funciones_sede|length }} horario{% if funciones_sede|length != 1 %}s{% endif %}</span></div>
+    <div class="showtime-grid">
+      {% for funcion in funciones_sede %}
+      <a class="showtime" href="{{ url_for('cliente.seleccionar_butacas',funcion_id=funcion.id,nueva_compra=1) }}">
+        <span class="showtime-time">{{ funcion.hora }} <span aria-hidden="true">↗</span></span>
+        <span>{{ funcion.formato or 'Formato sin especificar' }} · {{ funcion.idioma or 'Idioma sin especificar' }}</span>
+        <span>{{ funcion.sala_nombre }} · ${{ '%.0f'|format(funcion.precio) }}</span>
+      </a>
+      {% endfor %}
     </div>
-
+  </article>
+  {% else %}<p class="catalog-empty">No hay funciones para la fecha y los filtros seleccionados. Probá otras opciones.</p>{% endfor %}
 </section>
 {% endif %}
-</div>
 {% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/catalog_experience.js',v=3) }}" defer></script>{% endblock %}

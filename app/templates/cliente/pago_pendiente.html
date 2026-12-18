@@ -1,13 +1,9 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import steps with context %}
+{% block page_class %}studio-booking wrap{% endblock %}
 {% block title %}Pago pendiente | NOIR Cinema{% endblock %}
 {% block content %}
-<nav class="purchase-steps" aria-label="Progreso de la compra">
-    <span class="completed">1. Función</span>
-    <span class="completed">2. Butacas</span>
-    <span class="completed">3. Candy</span>
-    <span class="completed">4. Resumen</span>
-    <span class="active" aria-current="step">5. Pago</span>
-</nav>
+{{ steps(5) }}
 
 <section
     class="payment-checkout"
@@ -23,8 +19,8 @@
     </aside>
 
     <div class="payment-checkout-card">
-        <div class="payment-demo-mark" aria-hidden="true">DEMO</div>
-        <p class="eyebrow">Pago de demostración</p>
+
+        <p class="kicker">Pago de demostración</p>
         <h1>Finalizá tu compra</h1>
         <p class="payment-checkout-lead">
             Esta pasarela es ficticia y no realiza ningún cargo real. Elegí

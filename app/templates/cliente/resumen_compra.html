@@ -1,4 +1,6 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import steps with context %}
+{% block page_class %}studio-booking wrap{% endblock %}
 {% block title %}Carrito de compra | NOIR Cinema{% endblock %}
 {% block content %}
 {#
@@ -6,13 +8,7 @@
     Flask inicia un pago pendiente y la siguiente pantalla permite resolverlo
     mediante la pasarela ficticia del proyecto.
 #}
-<nav class="purchase-steps" aria-label="Progreso de la compra">
-    <span class="completed">1. Función</span>
-    <span class="completed">2. Butacas</span>
-    <span class="completed">3. Candy</span>
-    <span class="active" aria-current="step">4. Resumen</span>
-    <span>5. Pago</span>
-</nav>
+{{ steps(4) }}
 
 <aside
     class="hold-status"
@@ -32,7 +28,7 @@
 {% endwith %}
 <header class="checkout-heading">
     <div>
-        <p class="eyebrow">Último paso</p>
+
         <h1>Revisá tu compra</h1>
     </div>
     <p>Comprobá la función, las butacas y los productos antes de confirmar.</p>

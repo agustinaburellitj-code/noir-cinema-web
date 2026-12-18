@@ -1,14 +1,10 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import steps with context %}
+{% block page_class %}studio-booking wrap{% endblock %}
 {% block title %}Candy | NOIR Cinema{% endblock %}
 {% block content %}
 {% if en_compra %}
-<nav class="purchase-steps" aria-label="Progreso de la compra">
-    <span class="completed">1. Función</span>
-    <span class="completed">2. Butacas</span>
-    <span class="active" aria-current="step">3. Candy</span>
-    <span>4. Resumen</span>
-    <span>5. QR</span>
-</nav>
+{{ steps(3) }}
 {% endif %}
 
 {% if reserva %}
@@ -24,16 +20,15 @@
 </aside>
 {% endif %}
 
-<section class="candy-heading" aria-labelledby="candy-title"> 
+<section class="candy-heading" aria-labelledby="candy-title">
     <div>
-        <p class="eyebrow">Candy Bar</p>
         <h1 id="candy-title">Elegí tus snacks</h1>
     </div>
-    <p>Elegí tus productos favoritos y retiralos en el cine sin hacer fila.</p>
+    <p>Agregá tus productos favoritos a la compra.</p>
 </section>
 
 {% if not en_compra %}
-<section class="candy-promo noir-candy-intro">
+<section class="candy-promo noir-candy-intro"><img src="{{ url_for('static',filename='Imagenes/candy-editorial.webp') }}" alt="Pochoclos y bebida" loading="lazy">
     <div class="candy-promo-copy">
         <h2>El cine también se disfruta a bocados.</h2>
         <a href="#productos-candy">Ver productos ↓</a>
@@ -50,7 +45,6 @@
 <section class="candy-products" id="productos-candy" aria-labelledby="products-title">
     <div class="candy-products-heading">
         <div>
-            <p class="eyebrow">Para disfrutar en tu función</p>
             <h2 id="products-title">Productos de Candy</h2>
         </div>
         <p>{{ productos|length }} opciones disponibles</p>
@@ -75,9 +69,7 @@
         <div class="candy-list">
         {% for producto in productos %}
         <article class="candy-card">
-            <div class="candy-product-image {{ producto.estilo }}" aria-hidden="true">
-                <span>{{ producto.marca }}</span>
-            </div>
+
             <div class="candy-card-content">
                 <p class="candy-product-category">{{ producto.categoria }}</p>
                 <h3>{{ producto.nombre }}</h3>

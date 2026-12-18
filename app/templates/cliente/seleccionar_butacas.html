@@ -1,138 +1,69 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import steps with context %}
 {% block title %}Seleccionar butacas | NOIR Cinema{% endblock %}
+{% block page_class %}studio-booking wrap{% endblock %}
 {% block content %}
-{#
-    Flask consulta mediante api_client:
-    GET /funciones/{funcion_id}/butacas
-
-    El backend devuelve el estado real de cada butaca y Flask crea la reserva
-    temporal antes de avanzar al resto del checkout.
-#}
-<a class="movie-detail-back" href="{{ url_for('cliente.detalle_pelicula', pelicula_id=funcion.pelicula_id) }}">
-    <span aria-hidden="true">←</span> Cambiar función
-</a>
-
-<nav class="purchase-steps" aria-label="Progreso de la compra">
-    <span class="completed">1. Función</span>
-    <span class="active" aria-current="step">2. Butacas</span>
-    <span>3. Candy</span>
-    <span>4. Resumen</span>
-    <span>5. QR</span>
-</nav>
-
-<header class="seats-heading">
-    <div>
-        <h1>Seleccioná tus butacas</h1>
-    </div>
-    <p>Tus lugares se reservan durante cinco minutos al continuar.</p>
+<a class="back-link" href="{{ url_for('cliente.detalle_pelicula', pelicula_id=funcion.pelicula_id) }}">← Cambiar función</a>
+{{ steps(2) }}
+<header class="booking-title">
+  <h1>Seleccioná tus butacas</h1>
+  <p>Las butacas elegidas se reservan por cinco minutos al continuar.</p>
 </header>
-
 {% with mensajes = get_flashed_messages(category_filter=['error']) %}
-{% if mensajes %}<p class="seats-selection-help" role="alert">{{ mensajes[0] }}</p>{% endif %}
+{% if mensajes %}<p class="notice" role="alert">{{ mensajes[0] }}</p>{% endif %}
 {% endwith %}
-{% if error %}
-<p class="seats-selection-help" role="alert">{{ error }}</p>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>
 {% else %}
-<form
-    class="seats-layout" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}"
-    action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}"
-    method="post"
->
-
-    <section class="seats-room" aria-labelledby="seats-map-title">
-        <div class="seats-function-summary">
-            <div>
-                <p class="checkout-item-label">Tu función</p>
-                <h2 id="seats-map-title">{{ funcion.pelicula }}</h2>
-            </div>
-            <div class="seats-function-meta">
-                <span>{{ funcion.fecha }}</span>
-                <strong>{{ funcion.hora }}</strong>
-                <span>{{ funcion.sala }}</span>
-            </div>
+<form class="booking-grid" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}" action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}" method="post">
+  <section class="seat-auditorium" aria-labelledby="seats-map-title">
+    <div class="auditorium-heading">
+      <div><h2 id="seats-map-title">{{ funcion.pelicula }}</h2><p>{{ funcion.sucursal }} · {{ funcion.sala }}</p></div>
+      <div><strong>{{ funcion.hora }}</strong><p>{{ funcion.fecha }}</p></div>
+    </div>
+    <div class="studio-screen" aria-hidden="true"><span></span><p>PANTALLA</p></div>
+    <div class="chair-map" aria-label="Mapa de butacas de {{ funcion.sala }}">
+      {% for fila in butacas %}
+      <div class="chair-row">
+        <span class="row-letter">{{ fila[0].fila }}</span>
+        <div class="chairs">
+          {% for butaca in fila %}
+            {% set disponibilidad = 'disponible' if butaca.disponible else 'no disponible' %}
+            <input class="seat-input visually-hidden" id="butaca-{{ butaca.id }}" name="butaca_ids" type="checkbox" value="{{ butaca.id }}" data-seat-id="{{ butaca.id }}" data-seat-code="{{ butaca.fila }}{{ butaca.numero }}" {% if not butaca.disponible %}disabled{% endif %}>
+            <label class="studio-seat state-{{ butaca.estado }}{% if not butaca.disponible %} occupied{% endif %}" for="butaca-{{ butaca.id }}" data-seat-label="{{ butaca.id }}" title="Butaca {{ butaca.fila }}{{ butaca.numero }}: {{ disponibilidad }}">
+              <span aria-hidden="true">{{ butaca.numero }}</span><span class="visually-hidden">Butaca {{ butaca.fila }}{{ butaca.numero }}, {{ disponibilidad }}</span>
+            </label>
+          {% endfor %}
         </div>
-
-        <div class="cinema-screen" aria-hidden="true">
-            <span>Pantalla</span>
-        </div>
-
-        <div class="seat-map" aria-label="Mapa de butacas de {{ funcion.sala }}">
-            {% for fila in butacas %}
-            <div class="seat-row">
-                <span class="seat-row-letter">{{ fila[0].fila }}</span>
-                <div class="seat-row-items">
-                    {% for butaca in fila %}
-                    {% set disponibilidad = 'disponible' if butaca.disponible else 'no disponible' %}
-                    <input
-                        class="seat-input"
-                        id="butaca-{{ butaca.id }}"
-                        name="butaca_ids"
-                        type="checkbox"
-                        value="{{ butaca.id }}"
-                        data-seat-id="{{ butaca.id }}"
-                        data-seat-code="{{ butaca.fila }}{{ butaca.numero }}"
-                        {% if not butaca.disponible %}disabled{% endif %}
-                    >
-                    <label
-                        class="seat state-{{ butaca.estado }}{% if not butaca.disponible %} occupied{% endif %}"
-                        for="butaca-{{ butaca.id }}"
-                        data-seat-label="{{ butaca.id }}"
-                        title="Butaca {{ butaca.fila }}{{ butaca.numero }}: {{ disponibilidad }}"
-                    >
-                        <span>{{ butaca.numero }}</span>
-                        <span class="visually-hidden">Butaca {{ butaca.fila }}{{ butaca.numero }}, {{ disponibilidad }}</span>
-                    </label>
-                    {% endfor %}
-                </div>
-                <span class="seat-row-letter" aria-hidden="true">{{ fila[0].fila }}</span>
-            </div>
-            {% endfor %}
-        </div>
-
-        <div class="seat-legend" aria-label="Referencias del mapa">
-            <span><i class="available" aria-hidden="true"></i>Disponible</span>
-            <span><i class="selected" aria-hidden="true"></i>Seleccionada</span>
-            <span><i class="occupied" aria-hidden="true"></i>No disponible</span>
-        </div>
-    </section>
-
-    <aside class="seats-summary" aria-labelledby="seats-summary-title">
-        <h2 id="seats-summary-title">Tu selección</h2>
-
-        <dl class="seats-details">
-            <div>
-                <dt>Sucursal</dt>
-                <dd>{{ funcion.sucursal }}</dd>
-            </div>
-            <div>
-                <dt>Disponibilidad</dt>
-                <dd data-seat-availability>{{ butacas_libres }} de {{ total_butacas }}</dd>
-            </div>
-            <div>
-                <dt>Precio por entrada</dt>
-                <dd>${{ "{:,.0f}".format(funcion.precio).replace(",", ".") }}</dd>
-            </div>
-        </dl>
-
-        <div class="noir-seat-selection" aria-live="polite">
-            <p>Butacas seleccionadas</p>
-            <strong id="selected-seats">Ninguna seleccionada</strong>
-            <div class="noir-seat-total"><p>Total entradas</p><strong id="selected-total">$0</strong></div>
-        </div>
-        <p class="seats-selection-help" id="seat-status" role="status" aria-live="polite"></p>
-        <button type="button" data-seat-retry hidden>Reintentar</button>
-
-        {#
-            La selección continúa siempre por Candy. Allí el usuario puede
-            agregar productos o avanzar al resumen sin elegir ninguno.
-        #}
-        <button class="seats-continue" type="submit">Continuar</button>
-    </aside>
+        <span class="row-letter" aria-hidden="true">{{ fila[0].fila }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="studio-legend" aria-label="Referencias del mapa">
+      <span><i aria-hidden="true"></i>Disponible</span>
+      <span><i class="legend-selected" aria-hidden="true"></i>Seleccionada</span>
+      <span><i class="legend-unavailable" aria-hidden="true"></i>No disponible</span>
+    </div>
+  </section>
+  <aside class="order-ticket" aria-labelledby="seats-summary-title">
+    <div class="ticket-top">
+      <span class="ticket-mark">NOIR</span>
+      <span>Tu entrada</span>
+    </div>
+    <h2 id="seats-summary-title">Tu selección</h2>
+    <dl class="ticket-facts">
+      <div><dt>Precio por entrada</dt><dd>${{ "{:,.0f}".format(funcion.precio).replace(",", ".") }}</dd></div>
+      <div><dt>Disponibilidad</dt><dd data-seat-availability>{{ butacas_libres }} de {{ total_butacas }}</dd></div>
+    </dl>
+    <div class="ticket-perf"></div>
+    <div aria-live="polite" class="ticket-selection">
+      <p>Butacas elegidas</p><strong id="selected-seats">Ninguna seleccionada</strong>
+      <div class="ticket-total"><span>Total entradas</span><strong id="selected-total">$0</strong></div>
+    </div>
+    <p id="seat-status" role="status" aria-live="polite"></p>
+    <button type="button" class="text-link" data-seat-retry hidden>Reintentar</button>
+    <button class="studio-btn studio-btn--primary seat-submit" type="submit"><span>Continuar</span> <span aria-hidden="true">→</span></button>
+  </aside>
 </form>
 {% endif %}
 {% endblock %}
-
-
-{% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/seat_selection.js', v=2) }}" defer></script>
-{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script>{% endblock %}

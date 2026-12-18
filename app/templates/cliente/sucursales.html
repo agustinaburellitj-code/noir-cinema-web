@@ -1,9 +1,10 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% block page_class %}studio-info wrap{% endblock %}
 
 {% block title %}Sucursales | NOIR Cinema{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/sucursales.css') }}">
+
 <section class="sucursales-container">
     <h1 class="page-title">Sucursales</h1>
     <p>Ubicaciones ficticias utilizadas en la demostración académica.</p>

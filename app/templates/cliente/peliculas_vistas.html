@@ -1,13 +1,11 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% block page_class %}studio-info wrap{% endblock %}
 {% block title %}Películas vistas | NOIR Cinema{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/peliculas_vistas.css') }}">
+
 <section class="watched-page">
     <h1>Películas vistas</h1>
-    <div class="watched-list">
-        {% for numero in range(8) %}
-        <div class="watched-poster" aria-hidden="true"></div>
-        {% endfor %}
-    </div>
+    <p class="catalog-empty">El historial de películas vistas todavía no está disponible.</p>
+    <a class="studio-btn studio-btn--outline" href="{{ url_for('cliente.mis_entradas') }}">Consultar mis entradas <span aria-hidden="true">↗</span></a>
 </section>
 {% endblock %}

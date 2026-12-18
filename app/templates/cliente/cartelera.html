@@ -1,218 +1,146 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% from "studio/components.html" import action, filter_group with context %}
 {% block title %}Cartelera | NOIR Cinema{% endblock %}
-{% block page_class %}catalog-page{% endblock %}
+{% block page_class %}studio-catalog{% endblock %}
 {% block content %}
 {% with mensajes = get_flashed_messages() %}
-{% if mensajes %}
-<p class="checkout-empty" role="alert">{{ mensajes[0] }}</p>
-{% endif %}
+{% if mensajes %}<p class="notice wrap" role="alert">{{ mensajes[0] }}</p>{% endif %}
 {% endwith %}
 {% if compra_pendiente %}
-<section
-    class="active-purchase-banner"
-    data-hold-expiry="{{ compra_pendiente.expira_en }}"
-    data-expired-url="{{ url_for('cliente.cartelera') }}"
-    aria-labelledby="active-purchase-title"
->
-    <span class="active-purchase-icon" aria-hidden="true">▶</span>
-    <div class="active-purchase-copy">
-        <p class="eyebrow">Compra en curso</p>
-        <h2 id="active-purchase-title">Tus butacas siguen reservadas</h2>
-        <p>
-            {% for butaca in compra_pendiente.butacas %}
-                {{ butaca.fila }}{{ butaca.numero }}{% if not loop.last %} · {% endif %}
-            {% endfor %}
-            <span aria-hidden="true">—</span>
-            retomá desde donde dejaste la compra.
-        </p>
-    </div>
-    <div class="active-purchase-time" role="status">
-        <span>Tiempo restante</span>
-        <time data-hold-countdown>05:00</time>
-    </div>
-    <a class="active-purchase-action" href="{{ compra_pendiente.continuar_url }}">
-        Continuar con la compra <span aria-hidden="true">→</span>
-    </a>
+<section class="active-purchase-banner wrap" data-hold-expiry="{{ compra_pendiente.expira_en }}" data-expired-url="{{ url_for('cliente.cartelera') }}" aria-labelledby="active-purchase-title">
+  <div><strong id="active-purchase-title">Tenés una compra en curso</strong><p>{% for butaca in compra_pendiente.butacas %}{{ butaca.fila }}{{ butaca.numero }}{% if not loop.last %} · {% endif %}{% endfor %}</p></div>
+  <time data-hold-countdown>05:00</time>
+  {{ action('Continuar con la compra', compra_pendiente.continuar_url) }}
 </section>
 {% endif %}
 
 {% set destacados = peliculas[:4] if peliculas else [] %}
-{% set escenas = {'poster-horizonte-final.webp': 'hero-horizonte.webp', 'poster-codigo-nocturno.webp': 'hero-codigo.webp'} %}
-<section class="film-lead" data-film-carousel aria-label="Películas destacadas" aria-roledescription="carrusel">
-    <div class="film-lead-stage">
-        {% for pelicula in destacados %}
+{% set escenas = {'poster-horizonte-final.webp': 'hero-horizonte.webp', 'poster-codigo-nocturno.webp': 'hero-codigo.webp', 'poster-ultima-funcion.webp': 'hero-ultima.webp', 'poster-verano-contigo.webp': 'hero-verano.webp'} %}
+{% set fallback = ['hero-horizonte.webp','hero-ultima.webp','hero-codigo.webp'] %}
+<section class="premiere wrap" data-film-carousel aria-label="Películas destacadas" aria-roledescription="carrusel">
+  <div class="premiere-stage">
+    {% for pelicula in destacados %}
+      {% set poster = pelicula.poster_url|noir_poster if pelicula.poster_url else '' %}
+      {% set escena = namespace(src=poster) %}
+      {% for nombre, archivo in escenas.items() %}
+        {% if nombre in poster %}{% set escena.src = url_for('static', filename='Imagenes/' ~ archivo) %}{% endif %}
+      {% endfor %}
+      <article class="premiere-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
+        <div class="premiere-image">
+          <img src="{{ escena.src or url_for('static', filename='Imagenes/noir-hero.webp') }}" alt="" width="1600" height="900" decoding="async" fetchpriority="{{ 'high' if loop.first else 'low' }}" class="{% if escena.src == poster %}is-portrait{% endif %}">
+        </div>
+        <div class="premiere-copy">
+          <p class="kicker"><span class="kicker-rule"></span> Ahora en pantalla</p>
+          {% if loop.first %}<h1>{{ pelicula.titulo }}</h1>{% else %}<h2 class="premiere-title">{{ pelicula.titulo }}</h2>{% endif %}
+          <div class="premiere-meta">
+            <span>{{ pelicula.generos|join(' / ') }}</span>
+            {% if pelicula.duracion_minutos %}<span>{{ pelicula.duracion_minutos }} min</span>{% endif %}
+            {% if pelicula.clasificacion %}<span class="age-label">{{ pelicula.clasificacion }}</span>{% endif %}
+          </div>
+          {% if pelicula.sinopsis %}<p class="premiere-description">{{ pelicula.sinopsis|truncate(160) }}</p>{% endif %}
+          <div class="premiere-actions">
+            {{ action('Elegir función', url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id)) }}
+            <a class="text-link" href="#cartelera">Ver cartelera <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      {% for imagen in fallback %}
+      <article class="premiere-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
+        <div class="premiere-image"><img src="{{ url_for('static', filename='Imagenes/' ~ imagen) }}" alt="" width="1600" height="900" fetchpriority="{{ 'high' if loop.first else 'low' }}"></div>
+        <div class="premiere-copy">
+          <p class="kicker"><span class="kicker-rule"></span> NOIR Cinema</p>
+          {% if loop.first %}<h1>Volvé a la <em>gran pantalla.</em></h1>{% else %}<h2 class="premiere-title">Volvé a la <em>gran pantalla.</em></h2>{% endif %}
+          {{ action('Consultar cartelera', '#cartelera', arrow='↓') }}
+        </div>
+      </article>
+      {% endfor %}
+    {% endfor %}
+  </div>
+  {% if destacados|length > 1 or not destacados %}
+  <div class="premiere-transport" data-film-navigation hidden>
+    <div class="premiere-controls">
+      <span class="transport-count" aria-hidden="true"><span data-film-current>01</span><span class="count-line"></span>{{ '%02d'|format(destacados|length if destacados else fallback|length) }}</span>
+      <button type="button" data-film-prev aria-label="Película anterior">←</button>
+      <button type="button" data-film-pause aria-label="Pausar reproducción automática">Ⅱ</button>
+      <button type="button" data-film-next aria-label="Siguiente película">→</button>
+    </div>
+    <div class="premiere-rail" aria-label="Elegir película">
+      {% for pelicula in destacados %}
         {% set poster = pelicula.poster_url|noir_poster if pelicula.poster_url else '' %}
         {% set escena = namespace(src=poster) %}
-        {% for nombre, archivo in escenas.items() %}
-            {% if nombre in poster %}{% set escena.src = url_for('static', filename='Imagenes/' ~ archivo) %}{% endif %}
+        {% for nombre, archivo in escenas.items() %}{% if nombre in poster %}{% set escena.src = url_for('static', filename='Imagenes/' ~ archivo) %}{% endif %}{% endfor %}
+        <button type="button" class="rail-item" data-film-index="{{ loop.index0 }}" aria-label="Ver {{ pelicula.titulo }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <img src="{{ escena.src or url_for('static', filename='Imagenes/noir-hero.webp') }}" alt="" width="180" height="100" loading="lazy"><span>{{ pelicula.titulo }}</span>
+        </button>
+      {% else %}
+        {% for imagen in fallback %}
+        <button type="button" class="rail-item" data-film-index="{{ loop.index0 }}" aria-label="Ver imagen {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><img src="{{ url_for('static', filename='Imagenes/' ~ imagen) }}" alt="" width="180" height="100" loading="lazy"></button>
         {% endfor %}
-        <article class="film-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
-            {% if escena.src %}<img class="film-art{% if escena.src == poster %} film-art-poster{% endif %}" src="{{ escena.src }}" alt="" decoding="async" {% if loop.first %}fetchpriority="high"{% endif %}>{% endif %}
-            <div class="film-shade"></div>
-            <div class="film-slide-content">
-                <div class="film-eyebrow"><span></span> En cartelera</div>
-                <h1>{{ pelicula.titulo }}</h1>
-                <p class="film-meta">{{ pelicula.generos|join(' · ') }}{% if pelicula.duracion_minutos %} <span>•</span> {{ pelicula.duracion_minutos }} min{% endif %}{% if pelicula.clasificacion %} <span>•</span> {{ pelicula.clasificacion }}{% endif %}</p>
-                {% if pelicula.sinopsis %}<p class="film-description">{{ pelicula.sinopsis|truncate(160) }}</p>{% endif %}
-                <div class="film-actions">
-                    <a class="film-primary" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">Comprar entradas <span aria-hidden="true">↗</span></a>
-                    <a class="film-secondary" href="#cartelera">Toda la cartelera <span aria-hidden="true">↓</span></a>
-                </div>
-            </div>
-        </article>
-        {% else %}
-        {% for imagen in ['hero-horizonte.webp', 'hero-codigo.webp', 'noir-hero.webp'] %}
-        <article class="film-slide{% if loop.first %} is-active{% endif %}" data-film-slide aria-hidden="{{ 'false' if loop.first else 'true' }}" {% if not loop.first %}inert{% endif %}>
-            <img class="film-art" src="{{ url_for('static', filename='Imagenes/' ~ imagen) }}" alt="" {% if loop.first %}fetchpriority="high"{% endif %}>
-            <div class="film-shade"></div>
-            <div class="film-slide-content">
-                <div class="film-eyebrow"><span></span> NOIR Cinema</div>
-                <h1>El cine se vive.</h1>
-                <a class="film-primary" href="#cartelera">Ver cartelera <span aria-hidden="true">↓</span></a>
-            </div>
-        </article>
-        {% endfor %}
-        {% endfor %}
+      {% endfor %}
     </div>
-    {% if destacados|length > 1 or not destacados %}
-    <div class="film-navigation" data-film-navigation hidden>
-        <div class="film-dots" aria-label="Elegir película">
-        {% for pelicula in destacados %}
-            <button type="button" data-film-index="{{ loop.index0 }}" aria-label="Ver {{ pelicula.titulo }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span></span></button>
-        {% else %}
-        {% for imagen in range(3) %}
-            <button type="button" data-film-index="{{ imagen }}" aria-label="Ver imagen {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span></span></button>
-        {% endfor %}
-        {% endfor %}
-        </div>
-        <div class="film-controls">
-            <button type="button" data-film-prev aria-label="Película anterior">←</button>
-            <button type="button" data-film-pause aria-label="Pausar reproducción automática">Ⅱ</button>
-            <button type="button" data-film-next aria-label="Siguiente película">→</button>
-        </div>
+  </div>
+  {% endif %}
+</section>
+
+<section class="catalog-section wrap" id="cartelera">
+  <div class="section-title">
+    <h2>En cartelera</h2>
+    <span data-catalog-count>{% if peliculas %}{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %}{% endif %}</span>
+  </div>
+  <form class="catalog-filters" action="{{ url_for('cliente.cartelera', _anchor='cartelera') }}" method="get" aria-label="Filtros de cartelera" data-catalog-filters>
+    {% for campo in ['fecha','genero'] %}{% if request.args.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ request.args.get(campo) }}">{% endif %}{% endfor %}
+    <label class="venue-select"><span>Sucursal</span><select name="local_id" aria-label="Sucursal">
+      <option value="">Todas las sucursales</option>
+      {% for local in locales %}<option value="{{ local.id }}" {% if local.id|string == local_id|string %}selected{% endif %}>{{ local.nombre }}</option>{% endfor %}
+    </select></label>
+    <div class="catalog-disclosures">
+      {{ filter_group('formato','Formato',['2D','3D','4D','Confort'], request.args.getlist('formato')) }}
+      {{ filter_group('idioma','Idioma',['Castellano','Subtitulada'], request.args.getlist('idioma')) }}
+      {{ filter_group('categoria','Categoría',['Cine de Culto','Drama','Acción','Aventura','Ciencia Ficción','Terror / Horror','Comedia','Suspenso / Thriller','Animación / Infantil','Documental','Romance','Clásicos'], request.args.getlist('categoria')) }}
     </div>
+    <button class="filter-submit" type="submit">Filtrar <span aria-hidden="true">↗</span></button>
+    {% if local_id or request.args.getlist('formato') or request.args.getlist('idioma') or request.args.getlist('categoria') or request.args.get('fecha') or request.args.get('genero') %}
+      <a class="catalog-reset" href="{{ url_for('cliente.cartelera', _anchor='cartelera') }}">Limpiar filtros ×</a>
     {% endif %}
-</section>
-
-<section class="catalog-content" id="cartelera">
-    <header class="catalog-heading">
-        <div><h2>En cartelera<span>.</span></h2></div>
-        {% if peliculas %}<p>{{ peliculas|length }} película{% if peliculas|length != 1 %}s{% endif %}</p>{% endif %}
-    </header>
-
-    {% set opciones = [
-        ('formato', 'Formato', ['2D', '3D', '4D', 'Confort']),
-        ('idioma', 'Idioma', ['Castellano', 'Subtitulada']),
-        ('categoria', 'Categoría', ['Cine de Culto', 'Drama', 'Acción', 'Aventura', 'Ciencia Ficción', 'Terror / Horror', 'Comedia', 'Suspenso / Thriller', 'Animación / Infantil', 'Documental', 'Romance', 'Clásicos'])
-    ] %}
-    <form class="catalog-filters" action="{{ url_for('cliente.cartelera', _anchor='cartelera') }}" method="get" aria-label="Filtros de cartelera" data-catalog-filters>
-        {% for campo in ['fecha', 'genero'] %}
-        {% if request.args.get(campo) %}<input type="hidden" name="{{ campo }}" value="{{ request.args.get(campo) }}">{% endif %}
-        {% endfor %}
-        <div class="catalog-filter-select">
-            <label for="catalog-venue">Sucursal</label>
-            <select id="catalog-venue" name="local_id">
-                <option value="">Todas las sucursales</option>
-                {% for local in locales %}
-                <option value="{{ local.id }}" {% if local.id|string == local_id|string %}selected{% endif %}>{{ local.nombre }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="catalog-filter-options">
-        {% for campo, titulo, valores in opciones %}
-        {% set elegidos = request.args.getlist(campo) %}
-        <details class="filter-dropdown" data-filter-dropdown {% if request.endpoint == 'cliente.configurar_' ~ campo %}open{% endif %}>
-            <summary{% if elegidos %} class="has-selection"{% endif %}>
-                {{ titulo }} <span class="filter-count" data-filter-count {% if not elegidos %}hidden{% endif %}>{{ elegidos|length }}</span><span class="filter-chevron" aria-hidden="true"></span>
-            </summary>
-            <div class="filter-menu">
-                <fieldset>
-                    <legend>{{ titulo }}</legend>
-                    {% for valor in valores %}
-                    <label class="filter-option"><input type="checkbox" name="{{ campo }}" value="{{ valor }}"{% if valor in elegidos %} checked{% endif %}><span>{{ valor }}</span></label>
-                    {% endfor %}
-                </fieldset>
-                <div class="filter-menu-actions">
-                    <button type="button" data-filter-clear>Limpiar</button>
-                    <button type="submit" class="filter-apply">Aplicar</button>
-                </div>
-            </div>
-        </details>
-        {% endfor %}
-        </div>
-        <button class="catalog-apply" type="submit">Filtrar <span aria-hidden="true">→</span></button>
-        {% if local_id or request.args.getlist('formato') or request.args.getlist('idioma') or request.args.getlist('categoria') or request.args.get('fecha') or request.args.get('genero') %}
-        <a class="catalog-reset" href="{{ url_for('cliente.cartelera', _anchor='cartelera') }}">Limpiar filtros ×</a>
-        {% endif %}
-    </form>
-
-<section class="movie-list" id="movie-list" aria-label="Listado de películas">
-    {% if error %}
-    <p role="alert">{{ error }}</p>
-    {% elif peliculas %}
-        {% for pelicula in peliculas %}
-        <article class="movie-card">
-            <a class="noir-poster" aria-label="Ver funciones de {{ pelicula.titulo }}"
-               href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}">
-                {% if pelicula.poster_url %}
-                    <img src="{{ pelicula.poster_url|noir_poster }}" alt="" loading="lazy" decoding="async">
-                {% else %}
-                    <span class="noir-poster-placeholder">{{ pelicula.titulo }}</span>
-                {% endif %}
-                <span class="rating">{{ pelicula.clasificacion }}</span>
-                <span class="poster-action">Ver funciones <span aria-hidden="true">↗</span></span>
-            </a>
-            <div class="movie-info">
-                <p>
-                    {% for genero in pelicula.generos %}
-                        {{ genero }}{% if not loop.last %} · {% endif %}
-                    {% endfor %}
-                    · {{ pelicula.duracion_minutos }} min
-                </p>
-                <h3>{{ pelicula.titulo }}</h3>
-                <a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}" class="movie-link">Ver funciones <span aria-hidden="true">↗</span></a>
-            </div>
-        </article>
-        {% endfor %}
-    {% else %}
-        <p>No hay películas disponibles en cartelera.</p>
-    {% endif %}
-</section>
-
-</section>
-
-<section class="catalog-candy">
-    <div>
-        <h2>Algo rico para la función.</h2>
-        <p>Agregá tus snacks al comprar las entradas.</p>
-    </div>
-    <a class="film-secondary" href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}">Ver Candy <span aria-hidden="true">↗</span></a>
-</section>
-
-{% if estrenos %}
-<section class="section-heading upcoming-heading">
-    <div>
-        <p class="eyebrow">Próximamente</p>
-        <h2>Estrenos que se vienen</h2>
-    </div>
-</section>
-<section class="upcoming-list" aria-label="Próximos estrenos">
-    {% for pelicula in estrenos %}
-    <article class="upcoming-card {{ pelicula.estilo }}">
-        <div>
-            <span>{{ pelicula.genero }}</span>
-            <h3>{{ pelicula.titulo }}</h3>
-            <p>Muy pronto en NOIR Cinema</p>
-        </div>
+    {% if peliculas %}<label class="catalog-search"><span class="search-symbol" aria-hidden="true"></span><span class="visually-hidden">Buscar película por título</span><input data-catalog-search type="search" placeholder="Buscar película" autocomplete="off"></label>{% endif %}
+  </form>
+  {% if error %}
+  <p class="notice" role="alert">{{ error }}</p>
+  {% elif peliculas %}
+  <div class="poster-gallery" data-catalog-gallery>
+    {% for pelicula in peliculas %}
+    <article class="program-film" data-catalog-film data-title="{{ pelicula.titulo }}">
+      <a class="program-art" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id, local_id=local_id if local_id else none) }}" aria-label="Ver funciones de {{ pelicula.titulo }}">
+        {% if pelicula.poster_url %}<img src="{{ pelicula.poster_url|noir_poster }}" alt="" width="500" height="750" loading="lazy" decoding="async">
+        {% else %}<div class="poster-fallback">{{ pelicula.titulo }}</div>{% endif %}
+        {% if pelicula.clasificacion %}<span class="age-label">{{ pelicula.clasificacion }}</span>{% endif %}
+        <span class="poster-cta">Ver funciones <span aria-hidden="true">↗</span></span>
+      </a>
+      <div class="program-caption">
+        <div><h3><a href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}">{{ pelicula.titulo }}</a></h3><p>{{ pelicula.generos|join(' · ') }}{% if pelicula.duracion_minutos %} · {{ pelicula.duracion_minutos }} min{% endif %}</p></div>
+        <a class="program-arrow" href="{{ url_con_filtros('cliente.detalle_pelicula', pelicula_id=pelicula.id) }}" aria-label="Funciones de {{ pelicula.titulo }}">↗</a>
+      </div>
     </article>
     {% endfor %}
+  </div>
+  <p data-catalog-empty class="catalog-empty" hidden>No encontramos películas con ese título.</p>
+  {% else %}
+  <p class="catalog-empty">No hay películas disponibles en cartelera{% if request.args %} con esos filtros{% endif %}.</p>
+  {% endif %}
 </section>
-{% endif %}
-{% endblock %}
 
+<section class="candy-editorial wrap">
+  <img src="{{ url_for('static', filename='Imagenes/candy-editorial.webp') }}" alt="Pochoclos y bebida para acompañar la función" width="1200" height="800" loading="lazy">
+  <div>
+    <p class="kicker"><span class="kicker-rule"></span> Candy Bar</p>
+    <h2>El gusto de<br><em>ir al cine.</em></h2>
+    <p>Sumá algo rico a tus entradas y disfrutá de la función.</p>
+    {{ action('Explorar Candy',url_for('cliente.seleccionar_servicios', vista='catalogo'), 'outline') }}
+  </div>
+</section>
+{% endblock %}
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/catalog_experience.js', v=2) }}" defer></script>
-{% if compra_pendiente %}
-<script src="{{ url_for('static', filename='js/hold_timer.js') }}" defer></script>
-{% endif %}
+<script src="{{ url_for('static', filename='js/catalog_experience.js',v=3) }}" defer></script>
+{% if compra_pendiente %}<script src="{{ url_for('static', filename='js/hold_timer.js') }}" defer></script>{% endif %}
 {% endblock %}

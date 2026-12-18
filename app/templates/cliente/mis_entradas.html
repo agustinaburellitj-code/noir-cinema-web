@@ -1,12 +1,12 @@
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% block page_class %}studio-info wrap{% endblock %}
 {% block title %}Mis entradas | NOIR Cinema{% endblock %}
 
 {% block content %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/mis_compras.css') }}">
-<section class="sucursales-container">
 <section class="compras-container">
-    <section class="panel"><h1>Mis entradas</h1></section>
+    <h1>Mis entradas</h1>
+    {% with mensajes = get_flashed_messages() %}{% if mensajes %}<p class="notice" role="alert">{{ mensajes[0] }}</p>{% endif %}{% endwith %}
 
     <div class="compras-lista">
         {% for compra in compras %}
@@ -25,7 +25,7 @@
             </div>
         </article>
         {% else %}
-        <p>No tienes compras registradas en el sistema.</p>
+        <p>Todavía no tenés compras registradas.</p>
         {% endfor %}
     </div>
 </section>
