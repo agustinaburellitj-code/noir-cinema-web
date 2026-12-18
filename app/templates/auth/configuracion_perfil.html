@@ -1,12 +1,11 @@
 
-{% extends "base.html" %}
+{% extends "studio/base.html" %}
+{% block page_class %}studio-account-page wrap{% endblock %}
 
 {% block title %}
 Configuración del perfil | NOIR Cinema
 {% endblock %}
-{% block extra_styles %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/configuracion_perfil.css') }}">
-{% endblock %}
+
 
 {% block content %}
 
