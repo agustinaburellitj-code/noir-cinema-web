@@ -1,0 +1,172 @@
+/* NOIR Cinema | customer-facing theme. Existing layouts and API contracts remain intact. */
+:root {
+  --noir-bg: #101012;
+  --noir-surface: #19191d;
+  --noir-elevated: #222227;
+  --noir-line: #34343b;
+  --noir-text: #f6f1e9;
+  --noir-muted: #aba9ae;
+  --noir-gold: #d7b88a;
+  --noir-gold-hover: #ebd0a6;
+  --noir-serif: Georgia, 'Times New Roman', serif;
+  --noir-sans: Inter, 'Segoe UI', Arial, sans-serif;
+}
+.noir-customer {color-scheme: dark; background:var(--noir-bg); color:var(--noir-text); font-family:var(--noir-sans);}
+.site-header {background: #121214f5; border-bottom:1px solid #2d2c31; backdrop-filter: blur(18px);}
+.header-inner {width:min(1280px, 92%); min-height:76px;}
+.brand {color:var(--noir-text); font-family:var(--noir-sans); font-style:normal; font-size:1.65rem; font-weight:700; letter-spacing:.2em; gap:.6rem;}
+.brand-logo {width:44px;height:44px;}
+.brand-texto {line-height:1;}
+.brand .brand-texto span {color:var(--noir-gold); font-size:.55rem; font-weight:600; letter-spacing:.35em; margin-top:.35rem;}
+.main-nav a {color:#c5c3c6; font-weight:500; font-size:.88rem;}
+.main-nav a.active,.main-nav a:hover {color:var(--noir-text);}
+.main-nav a::after {background:var(--noir-gold);}
+.main-nav .profile-link {background:transparent; color:var(--noir-gold); border:1px solid #6e624e; box-shadow:none; border-radius:6px; padding:.55rem .9rem;}
+.main-nav .profile-link:hover,.main-nav .profile-link.active {background:#2c271e; color:var(--noir-gold); box-shadow:none;}
+.profile-link-arrow,.profile-link-avatar {background:var(--noir-gold); color:#141416;}
+.site-footer {background:#121214; color:var(--noir-muted); border-top:1px solid var(--noir-line); padding:3rem 4%;}
+.site-footer .footer-brand {color:var(--noir-gold); font-style:normal; font-family:var(--noir-sans); font-size:1.2rem; letter-spacing:.14em;}
+.site-footer strong {color:var(--noir-text);}
+.site-footer a:not(.footer-brand),.site-footer span,.site-footer p {color:#afadb2;}
+.noir-customer .page-shell {width:min(1280px,92%); margin:1.65rem auto 5rem;}
+.noir-customer :focus-visible {outline:2px solid var(--noir-gold);outline-offset:4px;}
+.noir-customer #cartelera {scroll-margin-top:100px;}
+.noir-hero {position:relative;display:flex;min-height:clamp(390px,42vw,520px);align-items:center; overflow:hidden; border:1px solid #332f2b;border-radius:14px;background:#1c1b20;isolation:isolate;}
+.noir-hero::before {content:"";position:absolute;inset:0;z-index:-2;background-image:url('../Imagenes/noir-hero.webp');background-position:center 56%;background-size:cover;}
+.noir-hero::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101012f5 0%,#101012c4 33%,#10101245 70%,#10101220 100%);}
+.noir-hero-inner {max-width:750px;padding:clamp(2rem,6vw,5.3rem);}
+.noir-kicker {font-size:.78rem;letter-spacing:.25em;text-transform:uppercase;color:var(--noir-gold);font-weight:650;margin:0 0 1.25rem;}
+.noir-hero h1 {font-family:var(--noir-serif);font-size:clamp(3.3rem,6.15vw,6rem);font-weight:400;letter-spacing:-.065em;line-height:.99;margin:0;}
+.noir-hero h1 em {font-weight:400;color:var(--noir-gold);}
+.noir-hero-inner>p:not(.noir-kicker) {color:#d1cdca;font-size:1.05rem;line-height:1.65;max-width:400px;margin:1.5rem 0 2rem;}
+.noir-customer .primary-button,.noir-customer .seats-continue,.noir-customer .checkout-confirm-button,.noir-customer .candy-primary-action,.noir-customer .payment-confirm-button,.noir-customer .parking-button,.noir-customer .form-stack button,.noir-customer .movie-filters button,.noir-customer .btn-mapa {background:var(--noir-gold);color:#171411;box-shadow:none;border:1px solid var(--noir-gold);border-radius:6px; font-weight:700;}
+.noir-customer .primary-button {gap:1.5rem;padding:.9rem 1.4rem;}
+.noir-customer .primary-button:hover,.noir-customer .seats-continue:hover,.noir-customer .checkout-confirm-button:hover,.noir-customer .candy-primary-action:hover,.noir-customer .payment-confirm-button:hover,.noir-customer .parking-button:hover,.noir-customer .form-stack button:hover,.noir-customer .movie-filters button:hover {background:var(--noir-gold-hover);color:#171411;border-color:var(--noir-gold-hover);}
+.noir-customer button:disabled {opacity:.5;cursor:not-allowed;transform:none;}
+.noir-customer :is(.section-heading h2,.promo-banner h2,.movie-detail-copy h1,.movie-showtimes-heading h2,.seats-heading h1,.checkout-heading h1,.candy-heading h1,.candy-products-heading h2,.page-title) {color:var(--noir-text);font-weight:400;letter-spacing:-.045em;font-family:var(--noir-serif);}
+.noir-customer .section-heading {margin:3rem 0 1.25rem;}
+.noir-customer .section-heading h2 {font-size:clamp(2rem,3.5vw,3rem);}
+.noir-customer :is(.section-heading>p,.seats-heading>p,.checkout-heading>p,.movie-showtimes-heading>p,.candy-heading>p,.candy-products-heading>p,.promo-banner p,.movie-detail-synopsis p,.movie-info p,.cinema-info p,.checkout-empty,.checkout-legal,.candy-card-content>p:not(.candy-product-category),.payment-checkout-lead,.payment-waiting-note) {color:var(--noir-muted);}
+.noir-customer :is(.eyebrow,.checkout-item-label,.candy-product-category,.checkout-held-label) {color:var(--noir-gold);letter-spacing:.09em;}
+.noir-customer .config-options {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.noir-customer .config-trigger {margin:0;background:var(--noir-surface);color:var(--noir-text);border:1px solid var(--noir-line);border-radius:6px;box-shadow:none;padding:.65rem .9rem;font-size:.87rem;gap:.6rem;}
+.noir-customer .config-trigger span {font-size:1rem;width:auto;height:auto;}
+.noir-customer .config-trigger:hover {background:var(--noir-elevated);border-color:var(--noir-gold);}
+.noir-customer .movie-filters {background:var(--noir-surface);border:1px solid var(--noir-line);border-radius:8px;box-shadow:none;align-items:end;padding:14px;gap:12px;}
+.noir-customer .movie-filters label {color:var(--noir-muted);letter-spacing:.03em;}
+.noir-customer :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {color:var(--noir-text);background-color:#111114;border:1px solid #49474c;border-radius:6px;}
+.noir-customer .movie-filters select {appearance:auto;background-image:none; padding:0 .85rem;}
+.noir-customer input[type=checkbox] {accent-color:var(--noir-gold);}
+.clear-filters {display:inline-flex;align-items:center;min-height:44px;color:var(--noir-gold);font-size:.85rem;}
+.noir-customer .movie-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px);}
+.noir-customer .movie-card {width:100%;max-width:none;margin:0;min-width:0;}
+.noir-poster,.noir-detail-poster {position:relative;display:block;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--noir-elevated);border:1px solid #38363c;box-shadow:none;}
+.noir-poster img,.noir-detail-poster img {display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease;}
+.noir-poster:hover img {transform:scale(1.035);}
+.noir-poster:hover {border-color:var(--noir-gold);}
+.noir-poster-placeholder {position:absolute;inset:0;display:grid;place-content:center;padding:1rem;text-align:center;color:var(--noir-gold);font:1.4rem/1.2 var(--noir-serif);overflow-wrap:anywhere;}
+.noir-customer .rating {z-index:1;right:.65rem;top:.65rem;background:#111114de;color:#fff;border:1px solid #ffffff40;font-size:.7rem;border-radius:4px;}
+.noir-customer .movie-info {padding:.9rem 0 .5rem;display:flex;flex-direction:column;gap:.4rem;}
+.noir-customer .movie-info p {font-size:.78rem;margin:0;}
+.noir-customer .movie-info h3 {color:var(--noir-text);font:650 1.12rem/1.35 var(--noir-sans);margin:0;}
+.noir-customer .movie-info>a {margin-top:.35rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.65rem .75rem;border:1px solid var(--noir-line);border-radius:5px;color:var(--noir-gold);font-size:.85rem;}
+.noir-customer .movie-info>a:hover {background:#26221d;border-color:var(--noir-gold);}
+.noir-customer .promo-banner {background:var(--noir-surface);border:1px solid var(--noir-line);border-radius:12px;box-shadow:none;margin:3rem 0;padding:2.1rem;}
+.noir-customer :is(.secondary-button,.candy-secondary-action,.hold-cancel-button) {background:transparent;border:1px solid #776a57;border-radius:6px;color:var(--noir-gold);box-shadow:none;}
+.noir-customer :is(.secondary-button,.candy-secondary-action,.hold-cancel-button):hover {background:#2c271e;color:var(--noir-gold-hover);}
+.noir-customer :is(.config-sidebar,.perfil-panel) {background:var(--noir-surface);color:var(--noir-text);border:1px solid var(--noir-line);z-index:40;}
+.noir-customer .config-dismiss {z-index:39;background:#0009;}
+.noir-customer .config-sidebar h2,.noir-customer .config-filter-form,.noir-customer .config-filter-option,.noir-customer .config-filter-option span,.noir-customer .config-filter-actions a {color:var(--noir-text);border-color:var(--noir-line);}
+.noir-customer .config-sidebar h2 {border:0;margin-left:0;padding-left:0;font:2.2rem var(--noir-serif);}
+.noir-customer .movie-detail-back,.noir-customer .movie-detail-back span {color:var(--noir-gold);}
+.noir-customer :is(.movie-detail-hero,.cinema-showtimes,.seats-room,.seats-summary,.checkout-details,.checkout-summary,.candy-card,.payment-checkout-card,.payment-waiting,.panel,.sucursal-card) {background:var(--noir-surface);color:var(--noir-text);border:1px solid var(--noir-line);border-radius:10px;box-shadow:none;}
+.noir-customer .movie-detail-hero {padding:clamp(16px,3vw,38px);gap:clamp(20px,4vw,56px);grid-template-columns:minmax(170px,255px) minmax(0,1fr);}
+.noir-customer .noir-detail-poster {padding:0;min-width:0;width:100%;border-radius:8px;}
+.noir-customer .noir-detail-poster::after,.noir-customer .noir-detail-poster::before {display:none;}
+.noir-customer .movie-detail-copy h1 {font-size:clamp(2.5rem,5vw,4.5rem);}
+.noir-customer :is(.movie-detail-meta span,.checkout-tags span,.movie-date-filter select) {background:var(--noir-elevated);border:1px solid var(--noir-line);color:var(--noir-text);border-radius:5px;}
+.noir-customer :is(.movie-detail-synopsis h2,.cinema-info h3,.seats-function-summary h2,.seats-summary h2,.checkout-details>h2,.checkout-summary h2,.checkout-movie h3,.checkout-group h3,.candy-card-content h3,.candy-card-actions strong,.checkout-totals dd,.checkout-line-list strong,.payment-method-demo strong,.payment-seat-summary strong,.panel h1,.sucursal-nombre) {color:var(--noir-text);}
+.noir-customer .movie-showtimes {margin-top:2.6rem;}
+.noir-customer .showtime-filters fieldset {border-color:var(--noir-line);border-radius:6px;}
+.noir-customer .showtime-filters :is(legend,.showtime-filter-option,.showtime-filter-help),.noir-customer .movie-date-filter label {color:var(--noir-muted);}
+.noir-customer .showtime-filters .showtime-filter-footer {border-color:var(--noir-line);}
+.noir-customer .showtime-card {background:#151517;border:1px solid #534b3f;color:var(--noir-text);border-radius:6px;box-shadow:none;}
+.noir-customer .showtime-card strong {color:var(--noir-gold);}
+.noir-customer .showtime-card span {color:var(--noir-muted);}
+.noir-customer .showtime-card:hover {background:#2b261e;border-color:var(--noir-gold);}
+.noir-customer .empty-showtimes {color:var(--noir-muted);background:var(--noir-surface);border-color:var(--noir-line);}
+.noir-customer .purchase-steps {gap:6px;margin-bottom:2rem;}
+.noir-customer .purchase-steps span {border-radius:5px;background:var(--noir-surface);color:var(--noir-muted);border:1px solid var(--noir-line);}
+.noir-customer .purchase-steps .completed {background:#26231d;color:var(--noir-gold);border-color:#4e4537;}
+.noir-customer .purchase-steps .active {background:var(--noir-gold);color:#171411;border-color:var(--noir-gold);}
+.noir-customer .seats-heading h1,.noir-customer .checkout-heading h1 {font-size:clamp(2.3rem,4vw,3.7rem);}
+.noir-customer .seats-function-meta,.noir-customer .seats-details dt,.noir-customer .seat-row-letter,.noir-customer .seat-legend span,.noir-customer .cinema-screen,.noir-customer .seats-selection-help {color:var(--noir-muted);}
+.noir-customer .seats-function-meta strong,.noir-customer .seats-details dd {color:var(--noir-text);}
+.noir-customer .cinema-screen::before {border-top-color:var(--noir-gold);box-shadow:0 -8px 24px #d7b88a70;}
+.noir-customer .seat-map {overflow-x:auto;padding:5px 4px 14px;}
+.noir-customer .seat-row {width:max-content;min-width:100%;justify-content:center;}
+.noir-customer .seat-row-items {flex:none;gap:8px;}
+.noir-customer .seat {width:40px;height:38px;flex:none;border-radius:7px 7px 4px 4px;}
+.noir-customer :is(.seat,.seat-legend i.available) {color:#dedbdd;background:#303038;border:1px solid #5d5c65;}
+.noir-customer :is(.seat-input:checked+.seat,.seat-legend i.selected) {background:var(--noir-gold);color:#151311;border-color:var(--noir-gold);}
+.noir-customer :is(.seat.state-retenida,.seat-legend i.held) {background:#805825;border-color:#c49851;color:#fff;}
+.noir-customer :is(.seat.state-pago_en_proceso,.seat-legend i.payment) {background:#34556b;border-color:#7699ae;color:#fff;}
+.noir-customer :is(.seat.state-vendida,.seat-legend i.occupied) {background:#17171b;border-color:#34343a;color:#85838a;}
+.noir-customer .seat.occupied {cursor:not-allowed;}
+.noir-customer .seat-input:focus-visible+.seat {outline:2px solid var(--noir-gold);}
+.noir-customer :is(.seat-legend,.seats-details>div,.checkout-group,.checkout-line-list li,.checkout-totals>div,.checkout-total-final,.candy-card-actions) {border-color:var(--noir-line);}
+.noir-seat-selection {border-top:1px solid var(--noir-line);padding:1rem 0;display:flex;flex-direction:column;gap:10px;}
+.noir-seat-selection p {margin:0;color:var(--noir-muted);font-size:.84rem;}
+.noir-seat-selection #selected-seats {color:var(--noir-gold);font-size:1rem;overflow-wrap:anywhere;}
+.noir-seat-total {display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;}
+.noir-seat-total strong {font-size:1.5rem;color:var(--noir-text);}
+.noir-customer .seats-continue {margin-top:1rem;}
+.noir-customer .seats-selection-help a,.noir-customer .checkout-group-heading a {color:var(--noir-gold);}
+.noir-customer .hold-status,.noir-customer .active-purchase-banner {background:#24201b;border:1px solid #64533a;border-radius:8px;box-shadow:none;}
+.noir-customer .hold-status time,.noir-customer .active-purchase-time time,.noir-customer .active-purchase-copy .eyebrow {color:var(--noir-gold);}
+.noir-customer .hold-status-dot,.noir-customer .active-purchase-icon,.noir-customer .active-purchase-action {background:var(--noir-gold);color:#171411;box-shadow:none;}
+.noir-customer .hold-status.is-urgent time,.noir-customer .active-purchase-banner.is-urgent time {color:#ff9c91;}
+.noir-customer .active-purchase-action {border-radius:6px;}
+.noir-customer .candy-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.noir-customer .candy-card {width:100%;max-width:none;}
+.noir-customer .candy-product-image {background:#252229;color:var(--noir-gold);border-radius:9px 9px 0 0;min-height:120px;}
+.noir-customer .candy-product-image span {color:var(--noir-gold);text-shadow:none;}
+.noir-customer .candy-promo {min-height:180px;background:var(--noir-surface);border:1px solid var(--noir-line);box-shadow:none;border-radius:10px;}
+.noir-customer .candy-promo-copy {width:100%;}
+.noir-customer .candy-promo-copy h2 {font-weight:400;color:var(--noir-text);font-size:clamp(2rem,4vw,3.3rem);}
+.noir-customer .candy-promo-copy a,.noir-customer .candy-add-product {background:#242127;color:var(--noir-gold);border:1px solid #6c5b44;border-radius:6px;}
+.noir-customer .candy-product-checkbox:checked+.candy-add-product {background:var(--noir-gold);color:#171411;}
+.noir-customer .candy-product-selection>label:first-child {color:var(--noir-muted);}
+.noir-customer .checkout-line-list li,.noir-customer .checkout-movie p:not(.checkout-item-label),.noir-customer .checkout-totals dt {color:var(--noir-muted);}
+.noir-customer .checkout-mini-poster {background:#29262c;}
+.noir-customer .checkout-confirm-button {margin-bottom:.5rem;}
+.noir-customer .payment-checkout-card h1 {color:var(--noir-text);font-weight:400;}
+.noir-customer .payment-method-demo {background:#121214;border-color:#66543c;box-shadow:none;}
+.noir-customer .payment-seat-summary {border-color:var(--noir-line);color:var(--noir-muted);}
+.noir-customer .payment-method-demo div span,.noir-customer .payment-leave-link {color:var(--noir-muted);}
+.noir-customer .payment-demo-mark {background:#3b3021;color:var(--noir-gold);border-color:#66543c;}
+.noir-customer .payment-cancel-button {color:#ffaaa0;border-color:#885e59;}
+.noir-customer .payment-cancel-button:hover {background:#392524;}
+.noir-customer .purchase-confirmation-ticket {background:#202025;border:1px solid var(--noir-line);border-radius:7px;color:var(--noir-text);}
+.noir-customer .purchase-confirmation-code {color:var(--noir-muted);overflow-wrap:anywhere;}
+.noir-customer .panel p,.noir-customer .form-stack label,.noir-customer .sucursal-direccion,.noir-customer .sucursal-descripcion {color:var(--noir-muted);}
+.noir-customer .login-links a {color:var(--noir-gold);}
+.noir-customer .sucursales-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;}
+.noir-customer .sucursal-info {padding:1.6rem;display:flex;flex-direction:column;align-items:flex-start;}
+.noir-customer .sucursal-nombre {margin-bottom:.9rem;color:var(--noir-text);}
+@media(max-width:900px){.noir-customer .movie-list{grid-template-columns:repeat(3,minmax(0,1fr));}.noir-customer .candy-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.header-inner{width:92%;gap:8px;min-height:0;}.brand .brand-texto span{display:block;}.main-nav{gap:.55rem .85rem;}.main-nav a{font-size:.77rem;}.main-nav .profile-link{min-height:34px;padding:.35rem .55rem;}.noir-customer .page-shell{margin-top:1rem;}.noir-hero{min-height:400px;}.noir-hero::before{background-position:66% center;}.noir-hero::after{background:linear-gradient(90deg,#101012e8,#10101265);}.noir-hero-inner{padding:1.7rem;}.noir-hero h1{font-size:clamp(2.65rem,9vw,3.4rem);}.noir-customer .movie-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}.noir-customer .movie-info h3{font-size:.94rem;}.noir-customer .movie-info p{font-size:.7rem;}.noir-customer .movie-detail-hero{grid-template-columns:1fr;}.noir-customer .noir-detail-poster{max-width:210px;}.noir-customer .seat{width:33px;height:33px;}.noir-customer .seat-row-items{gap:6px;}.noir-customer .purchase-steps{flex-wrap:wrap;}.noir-customer .purchase-steps span{flex:1 1 28%;width:auto;}.noir-customer .promo-banner{padding:1.35rem;}.noir-customer .candy-list{grid-template-columns:1fr;}.noir-customer .candy-card{width:100%;}.noir-customer .showtime-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.noir-customer .showtime-card{width:100%;}}
+@media(prefers-reduced-motion:reduce){.noir-poster img{transition:none;}}
+/* Unlayered legacy profile stylesheet also paints the shell. Override explicitly. */
+.noir-customer .layout-principal {background:var(--noir-bg);}
+.main-nav .profile-link {width:auto;height:auto;min-width:0;}
+.noir-customer :is(.perfil-page-header h1,.perfil-page-options a,.perfil-page-session strong,.compra-pelicula,.email-titulo,.ticket-header,.ticket-fecha,.ticket-monto,.perfil-panel h1) {color:var(--noir-text);}
+.noir-customer :is(.perfil-page-header>p:last-child,.perfil-page-session>div span,.compra-fecha,.compra-monto,.ticket-detalle,.aclaracion-cancelacion) {color:var(--noir-muted);}
+.noir-customer .perfil-page-eyebrow {color:var(--noir-gold);}
+.noir-customer :is(.perfil-page-options a,.compra-card,.ticket-card) {background:var(--noir-surface);border:1px solid var(--noir-line);border-radius:8px;box-shadow:none;}
+.noir-customer .perfil-page-options a:hover {background:var(--noir-elevated);border-color:var(--noir-gold);}
+.noir-customer .perfil-page-session {border-color:var(--noir-line);}
+.noir-customer :is(.btn-ver-ticket,.perfil-boton) {background:var(--noir-gold);color:#171411;border-radius:6px;}
+.noir-customer .btn-ver-ticket:hover {background:var(--noir-gold-hover);}
+.noir-customer .perfil-logout-button {background:#272020;color:#fcb9b1;border-color:#80544f;border-radius:6px;}
+.noir-customer .seat.occupied:not(.state-retenida):not(.state-pago_en_proceso):not(.state-vendida) {background:#17171b;border-color:#34343a;color:#85838a;}
