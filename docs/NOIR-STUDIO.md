@@ -10,6 +10,10 @@ API, reservation contract and MySQL schema are unchanged.
   and reduced-motion rules. The admin keeps its existing styles.
 - `catalog_experience.js`: progressive enhancement for the carousel, search and
   inline filters. Server rendering works without JavaScript; the first film is visible.
+  The featured films advance every six seconds, and manual navigation resets the
+  interval without disabling playback. The progress indicator uses the same
+  interval; explicit pause, reduced motion, focused slide links, and hidden tabs
+  are respected.
 - `seat_selection.js`: availability through Flask; updates are silent unless the
   selection conflicts or the connection fails persistently.
 - Local WebP artwork and local font subsets (Bodoni Moda and Manrope under SIL OFL;
@@ -26,5 +30,5 @@ mocked; live checkout requires running the API and the database.
 ## Tests
 ```sh
 python -m pytest tests/test_noir_ui.py tests/test_servicios.py tests/test_pago_simulado.py
-node --test tests/test_seat_selection.js
+node --test tests/test_seat_selection.js tests/test_catalog_experience.js
 ```
