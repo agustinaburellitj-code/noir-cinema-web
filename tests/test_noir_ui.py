@@ -8,7 +8,9 @@ def test_noir_home_uses_original_posters_without_watermark():
     text = response.get_data(as_text=True)
     assert response.status_code == 200
     assert 'NOIR Cinema' in text
-    assert 'noir.css' in text
+    assert 'studio.css' in text
+    assert 'noir.css' not in text
+    assert 'styles.css' not in text
     assert 'poster-horizonte-final.webp' in text
     assert 'poster-mark' not in text
     assert '/peliculas/1' in text
@@ -75,3 +77,23 @@ def test_seat_availability_is_quiet_until_actionable_problem():
     assert 'Actualizar disponibilidad' not in text
     # The API still receives the real seat IDs and the original reservation endpoint.
     assert 'action="/funciones/11/reservas"' in text
+
+
+def test_detail_groups_real_showtimes_by_venue_and_keeps_booking_link():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        response = app.test_client().get('/peliculas/1')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'studio.css' in html
+    assert 'NOIR Cinema Centro' in html
+    assert 'class="date-strip"' in html
+    assert 'class="showtime"' in html
+    assert '/funciones/11/butacas?nueva_compra=1' in html
+
+
+def test_studio_public_assets_served_locally():
+    client = app.test_client()
+    for path in ('css/studio.css', 'fonts/noir-display.woff',
+                 'fonts/noir-body.woff', 'Imagenes/hero-ultima.webp',
+                 'Imagenes/hero-verano.webp', 'Imagenes/candy-editorial.webp'):
+        assert client.get('/static/' + path).status_code == 200
