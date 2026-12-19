@@ -4,4 +4,4 @@ python-dotenv
 requests
 tzdata
 pytest
-
+qrcode==8.2
