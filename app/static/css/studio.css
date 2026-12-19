@@ -521,3 +521,48 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
   .digital-ticket-info{gap:6px;padding:10px}.digital-seat{font-size:35pt}.digital-qr{width:112px;height:112px}
   .digital-film,.digital-film small{color:#333;font-size:8pt}.print-film{display:inline;font-size:8pt;color:#333;line-height:1.25}
 }
+
+/* Purchase history and individual cinema passes. The QR remains high-contrast
+   and isolated from decorative artwork; all passes can stand alone on paper. */
+.history-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:25px;margin-bottom:10px}
+.history-heading h1{margin:0 0 8px}.history-heading p{color:var(--muted);font-size:14px}
+.history-list{max-width:100%;display:grid}.history-entry{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:22px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.history-poster{width:78px;aspect-ratio:2/3;background:#29241d;display:grid;place-items:center;color:var(--gold);font:25px var(--display)}
+.history-poster img{width:100%;height:100%;object-fit:cover}
+.history-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.history-status{color:var(--gold);border:1px solid #62523c;padding:3px 9px;border-radius:20px;font-size:10px}
+.history-status.status-confirmada{color:#bcdbbf;border-color:#425e47;background:#202b22}.history-status.status-cancelada{color:#d8aba0;border-color:#694e43}
+.history-film h2{font-size:clamp(25px,3vw,38px);margin:7px 0}.history-film p{color:var(--muted);font-size:13px}.history-film .history-seats{color:var(--cream);margin-top:6px}
+.history-action{display:grid;gap:12px;justify-items:end}.history-action>strong{font:29px var(--display);color:var(--gold)}
+.history-notice{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px;border-bottom:1px solid #735247;color:var(--error)}.history-notice a{color:var(--gold);white-space:nowrap}
+.history-empty{padding:45px 0 60px}.history-empty h2{font-size:34px;margin-bottom:10px}.history-empty p{color:var(--muted);margin-bottom:20px}
+.confirmation-heading h1{font-size:clamp(36px,4.2vw,57px)}
+.confirmation-page .digital-ticket-list{grid-template-columns:1fr;gap:13px;max-width:1020px}
+.confirmation-page .digital-ticket{grid-template-columns:100px minmax(0,1fr) 151px;background:#e6dcc8;border:0;border-radius:6px;min-height:166px;color:#261f16;position:relative}
+.ticket-artwork{position:relative;background:#2a241b;overflow:hidden;min-height:166px}
+.ticket-artwork img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ticket-artwork::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0d0c09df 0%,transparent 65%)}
+.ticket-artwork .ticket-wordmark{position:absolute;z-index:1;bottom:14px;left:10px;font:24px var(--display);color:#fff;display:block}.ticket-artwork .ticket-wordmark small{display:block;font-size:7px;letter-spacing:.23em}
+.confirmation-page .digital-ticket-info{padding:15px 18px 14px;display:flex;gap:6px;justify-content:space-between}
+.pass-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#725f45;font-size:10px;font-weight:700;letter-spacing:.075em}
+.confirmation-page .digital-ticket-status{color:#63583f;font-size:10px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.confirmation-page .digital-film{font:clamp(24px,2.3vw,34px)/1.02 var(--display);color:#251e14;font-weight:400;overflow-wrap:anywhere}
+.pass-location{display:block;font-size:11px;color:#66583e}
+.pass-facts{display:flex;gap:clamp(12px,2.1vw,31px);align-items:end;flex-wrap:wrap;border-top:1px solid #bfb19a;padding-top:9px;margin-top:4px}
+.pass-facts>div{min-width:0}.confirmation-page .digital-ticket-label{font-size:9px;letter-spacing:.13em;color:#6b5c44;margin-bottom:4px}
+.pass-facts>div>strong{display:block;font-weight:700;font-size:13px;color:#281f15;white-space:nowrap}
+.pass-facts>div>.digital-seat{font:32px/.9 var(--display);font-weight:400;color:#281f15}
+.confirmation-page .digital-ticket-stub{background:#f2ead9;color:#554934;border-left:1px dashed #947f60;max-width:none;padding:10px 12px}
+.confirmation-page .digital-qr{width:122px;height:122px;max-width:100%;background:#fff}
+.confirmation-page .digital-ticket-stub>span{color:#554934;font-size:10px}
+@media(max-width:850px){.confirmation-page .digital-ticket{grid-template-columns:78px minmax(0,1fr) 122px}.confirmation-page .digital-ticket-info{padding:11px}.confirmation-page .digital-qr{width:100px;height:100px}.confirmation-page .digital-film{font-size:25px}.pass-facts{gap:11px}.pass-facts>div>strong{font-size:12px}.pass-top{font-size:9px}}
+@media(max-width:600px){.history-heading{flex-direction:column;align-items:start;gap:12px}.history-entry{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:15px 0}.history-poster{width:62px}.history-action{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:7px}.history-action>strong{font-size:23px}.history-action .studio-btn{padding:10px;min-height:38px;font-size:11px;gap:7px}.history-film h2{font-size:27px}
+.confirmation-page .digital-ticket{grid-template-columns: minmax(0,1fr) 112px;min-height:158px}.ticket-artwork{display:none}.confirmation-page .digital-ticket-info{padding:12px}.confirmation-page .digital-qr{width:91px;height:91px}.confirmation-page .digital-ticket-stub{padding:8px}.pass-top{flex-wrap:wrap;gap:3px}.confirmation-page .digital-film{font-size:24px}.pass-facts{gap:9px}.pass-facts>div>.digital-seat{font-size:27px}}
+@media print{
+  .confirmation-page .digital-ticket-list{display:block;max-width:none}
+  .confirmation-page .digital-ticket{display:grid;grid-template-columns:minmax(0,1fr) 133px;background:#fff;color:#111;border:1px solid #777;min-height:132px;margin-bottom:9px;border-radius:0}
+  .ticket-artwork{display:none}.confirmation-page .digital-ticket-info{padding:10px 12px}
+  .confirmation-page .digital-film{font:20pt Georgia,serif;color:#111}.pass-location,.pass-top,.confirmation-page .digital-ticket-label,.confirmation-page .digital-ticket-status{color:#333}
+  .pass-facts{flex-wrap:nowrap;padding-top:8px;border-color:#bbb;gap:25px}.pass-facts>div>strong,.pass-facts>div>.digital-seat{color:#111}
+  .confirmation-page .digital-ticket-stub{background:#fff;color:#111;border-color:#888}.confirmation-page .digital-qr{width:112px;height:112px}.confirmation-page .digital-ticket-stub>span{color:#333}
+}
