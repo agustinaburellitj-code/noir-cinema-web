@@ -1,0 +1,6 @@
+/* Only injected into the static portfolio export, never the Flask app. */
+.preview-ribbon{background:#26221c;color:#f0e6d4;border-bottom:1px solid #514635;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px clamp(15px,3vw,42px);font:12px/1.5 system-ui,sans-serif;position:relative;z-index:10}
+.preview-ribbon>div,.preview-ribbon nav{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.preview-ribbon strong{letter-spacing:.12em;font-size:10px;color:#ddc29c}.preview-ribbon span{color:#c6bcad;font-size:11px}.preview-ribbon a{color:#dfc39c;text-decoration:none}.preview-ribbon a:hover{text-decoration:underline}.preview-ribbon a:focus-visible{outline:1px solid #dfc39c;outline-offset:4px}.preview-note{color:#cfc0ab;background:#28231d;border-left:2px solid #d6bd98;padding:12px 16px;font:13px/1.6 system-ui,sans-serif;margin:10px auto 18px;max-width:1100px}
+.preview-message{position:fixed;z-index:9999;bottom:18px;right:18px;max-width:min(360px,90vw);padding:16px 20px;background:#28231d;color:#f6e8ce;box-shadow:0 8px 40px #0008;border:1px solid #a68a5f;font:14px/1.5 system-ui,sans-serif}
+@media(max-width:600px){.preview-ribbon{flex-wrap:wrap}.preview-ribbon>div,.preview-ribbon nav{gap:9px}.preview-ribbon span{font-size:10px}}
+@media print{.preview-ribbon,.preview-note,.preview-message{display:none!important}}
