@@ -70,3 +70,11 @@ Capturas de Chromium con datos de demostración (los QR de ejemplo no son entrad
 - [Entradas digitales](noir-entradas-digitales.png).
 - [Carta Candy](noir-candy-fotografias.png).
 - [Giro lateral desde una butaca](noir-vista-lateral.png).
+
+## Panel administrativo e historial de compras
+
+- El área de administración tiene navegación independiente, responsiva, con seis módulos: estadísticas, películas, funciones, salas, Candy y servicios, y validación de entradas. Los formularios, permisos y operaciones de la API se conservan.
+- Cada entrada presenta un pase individual con película, sala, fecha, horario, butaca, identificador y QR original. El diseño de impresión evita cortar el pase.
+- El historial usa los datos de la función incluidos en la compra autenticada, incluso si ya no está en la cartelera. Es compatible con la respuesta anterior del backend y muestra los datos disponibles aunque una función no pueda consultarse.
+- Las capturas anteriores reflejan iteraciones previas; los cambios actuales se pueden revisar levantando el frontend y la API actualizados.
+- Pruebas específicas: `pytest tests/test_noir_ui.py` en frontend y `pytest tests/test_compras_historial.py` en API.
