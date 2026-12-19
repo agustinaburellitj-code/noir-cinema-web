@@ -296,3 +296,87 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
   .premiere-actions .studio-btn { padding: 10px 13px; }
   .catalog-heading .catalog-search { flex-basis: 120px; }
 }
+
+/* NOIR Candy — photography-led menu, native form controls and a single running total. */
+.candy-feature {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;min-height:0;position:relative;background:#191612}
+.candy-feature>img {position:static;display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;z-index:auto}
+.candy-feature:after {display:none}
+.candy-feature-copy {margin:0;padding:clamp(24px,5vw,65px)}
+.candy-feature-copy h2 {font-size:clamp(43px,5vw,75px)}
+.candy-promo>img {aspect-ratio:auto;object-fit:contain}
+.candy-heading {display:flex;justify-content:space-between;align-items:end;gap:24px;border-bottom:1px solid var(--line);padding:0 0 20px;margin:8px 0 26px}
+.candy-heading h1 {margin:0;font-size:clamp(48px,7vw,92px)}
+.candy-heading>p {max-width:370px;font-size:14px;padding-bottom:7px}
+.candy-products-heading {align-items:center;margin:0 0 20px}
+.candy-products-heading h2 {font-size:36px}
+.candy-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.6vw,36px) clamp(14px,2vw,24px);border:0}
+.candy-card {min-width:0;padding:0 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.candy-product-art {aspect-ratio:3/4;background-color:#1b1814;background-image:url('../Imagenes/candy-menu.webp');background-repeat:no-repeat;background-size:400% 200%;overflow:hidden}
+.candy-photo--noir {background-position:0 0}.candy-photo--duo {background-position:33.3333% 0}.candy-photo--popcorn {background-position:66.6667% 0}.candy-photo--cola {background-position:100% 0}
+.candy-photo--nachos {background-position:0 100%}.candy-photo--chocolate {background-position:33.3333% 100%}.candy-photo--coffee {background-position:66.6667% 100%}.candy-photo--icecream {background-position:100% 100%}
+.candy-photo--fallback {background-image:radial-gradient(ellipse at 35% 40%,#544330,#191612 75%);display:grid;place-items:center;padding:18px;text-align:center;font:26px var(--display);color:var(--gold)}
+.candy-card-content {display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:1;padding-top:12px}
+.candy-card-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.candy-card-heading h3 {font:clamp(21px,2vw,28px)/1.1 var(--display);font-weight:400}
+.candy-price {font-size:14px;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.candy-card-content>p {font-size:12px;line-height:1.5;min-height:2.8em;margin:0 0 6px}
+.candy-card-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:auto 0 0;width:100%;flex-wrap:wrap}
+.candy-quantity {display:flex;align-items:center;min-height:41px;border:1px solid var(--line)}
+.candy-quantity button {width:30px;height:39px;padding:0;font-size:18px;color:var(--gold)}
+.candy-quantity input {appearance:textfield;width:30px;min-width:0;text-align:center;background:none;border:0;padding:0;font-size:13px}
+.candy-quantity input::-webkit-inner-spin-button,.candy-quantity input::-webkit-outer-spin-button {appearance:none;margin:0}
+.candy-add-product {flex:1;min-width:98px;display:block;text-align:center;padding:10px 12px;line-height:1.5;border:1px solid #8a7559;color:var(--gold);transition:background .2s,color .2s}
+.candy-add-product:hover,.candy-product-checkbox:focus-visible+.candy-add-product {outline:1px solid var(--gold);outline-offset:2px}
+.candy-add-active,.candy-product-checkbox:checked+.candy-add-product .candy-add-idle {display:none}
+.candy-product-checkbox:checked+.candy-add-product {background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.candy-product-checkbox:checked+.candy-add-product .candy-add-active {display:inline}
+.candy-basket {position:sticky;bottom:0;z-index:5;align-items:center;background:#191814f5;backdrop-filter:blur(14px);border-top:1px solid #695941;padding:16px 22px;gap:12px;margin:28px 0 0;box-shadow:0 -12px 30px #0004}
+.candy-basket-total {display:flex;flex-direction:column;margin-right:auto;color:var(--muted);font-size:12px}
+.candy-basket-total strong {color:var(--gold);font:32px/1.15 var(--display)}
+.candy-basket .candy-primary-action span {font-size:18px}
+/* The real seat controls back both a keyboard-accessible plan and a perspective room. */
+.immersive-booking {grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:clamp(20px,3vw,48px)}
+.immersive-booking .seat-auditorium {padding-top:13px}
+.auditorium-switch {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
+.auditorium-modes {display:flex;gap:0;border-bottom:1px solid var(--line)}
+.auditorium-modes button {padding:9px 16px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent}
+.auditorium-modes button[aria-pressed=true] {border-bottom-color:var(--gold);color:var(--gold)}
+.room-preview-btn {color:var(--gold);font-size:12px;display:flex;align-items:center;gap:12px;padding:8px 0}
+.auditorium-scene {position:relative;overflow:hidden;background:#090909;isolation:isolate;min-height:0}
+.auditorium-scene canvas {display:block;width:100%;height:clamp(360px,42vw,620px);touch-action:pan-y;cursor:grab}
+.auditorium-scene canvas:active {cursor:grabbing}
+.room-caption {position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;gap:1px;padding:36px 18px 14px;pointer-events:none;background:linear-gradient(transparent,#080807e8);font-size:12px;color:var(--cream)}
+.room-caption span+span {font-size:10px;color:var(--muted)}
+.room-orbit {position:absolute;top:12px;right:12px;display:flex;gap:3px;background:#10100fcb;border:1px solid #453a2b}
+.room-orbit button {padding:7px 11px;color:var(--gold);font-size:17px}
+.room-orbit button:hover {background:#423629}
+.immersive-booking .studio-legend {margin-top:14px}
+.immersive-booking .studio-legend i {background:#8d7155;border-color:#b29674}
+.immersive-booking .studio-legend .legend-selected {background:var(--gold);border-color:var(--gold)}
+.immersive-booking .studio-legend .legend-unavailable {background:#242424;border-color:#47423d}
+.immersive-booking .order-ticket {position:sticky;top:16px}
+.immersive-booking .studio-seat {background:#73573e;border-color:#a58b6a}
+.immersive-booking .seat-input:checked+.studio-seat {background:var(--gold);border-color:var(--gold)}
+.immersive-booking .seat-input:disabled+.studio-seat {background:#222;border-color:#45403b}
+.program-caption {display:grid;gap:8px;padding-bottom:14px}
+.program-caption h3 {font:clamp(22px,2.1vw,30px)/1.15 var(--display);font-weight:400}
+.program-action {width:100%;justify-content:space-between;padding-top:8px;border-top:1px solid #37332d}
+@media(max-width:1050px){.candy-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  .candy-feature{grid-template-columns:1fr;align-items:start}
+  .candy-feature>img{width:100%;height:auto;object-fit:contain}
+  .candy-feature-copy{padding:22px 25px 30px}
+  .candy-heading{display:block}.candy-heading>p{margin-top:10px}
+  .candy-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  .candy-card-heading{flex-direction:column;gap:4px}
+  .candy-card-heading h3{font-size:21px}
+  .candy-card-content>p{font-size:12px}
+  .candy-card-actions{gap:7px}
+  .candy-basket{padding:12px;gap:8px}
+  .candy-basket-total{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}
+  .candy-basket .candy-primary-action,.candy-basket .candy-secondary-action{flex:1;text-align:center;padding:9px;font-size:12px;justify-content:center}
+  .immersive-booking{grid-template-columns:minmax(0,1fr);gap:26px}
+  .immersive-booking .order-ticket{position:relative;top:auto}
+  .auditorium-scene canvas{height:clamp(340px,100vw,500px)}
+}
+@media(max-width:380px){.candy-list{gap:18px 10px}.candy-card-heading h3{font-size:19px}.candy-card-actions{flex-direction:column;align-items:stretch}.candy-quantity{justify-content:space-between}}
