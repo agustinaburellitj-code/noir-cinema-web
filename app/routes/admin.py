@@ -38,6 +38,13 @@ def obtener_errores_api(respuesta, mensaje_predeterminado=None):
             if respuesta.status_code in {400, 422}
             else "No pudimos completar la operación. Intentá nuevamente."
         )
+    if respuesta.status_code == 503:
+        try:
+            datos = respuesta.json()
+        except ValueError:
+            datos = {}
+        if isinstance(datos, dict) and datos.get("codigo") == "CATALOGO_NO_CONFIGURADO":
+            return ["El catálogo externo está sin configurar. Agregá MOVIES_API_KEY al archivo .env de la API y reiniciá el contenedor api."]
     if respuesta.status_code >= 500:
         return [mensaje_predeterminado]
 
@@ -418,6 +425,26 @@ def reactivar_pelicula(pelicula_id):
     )
 
 
+def _organizar_salas(datos):
+    """Nombres reales desde la API; conserva compatibilidad con la versión anterior."""
+    salas = datos.get("salas", [])
+    locales = {local["id"]: dict(local) for local in datos.get("locales", [])}
+    demo = {1: "NOIR Cinema Centro", 2: "NOIR Cinema Norte", 3: "NOIR Cinema Puerto"}
+    for sala in salas:
+        local_id = sala["local_id"]
+        nombre = sala.get("local_nombre") or demo.get(local_id, f"Sucursal #{local_id}")
+        local = locales.setdefault(local_id, {"id": local_id, "nombre": nombre, "activa": True})
+        sala["local_nombre"] = local["nombre"]
+    # Older demos had a static branch dropdown, even when no rooms existed.
+    if "locales" not in datos:
+        for local_id, nombre in demo.items():
+            locales.setdefault(local_id, {"id": local_id, "nombre": nombre, "activa": True})
+    sucursales = sorted(locales.values(), key=lambda local: local["nombre"])
+    for local in sucursales:
+        local["salas"] = [sala for sala in salas if sala["local_id"] == local["id"]]
+    return salas, sucursales
+
+
 @admin_bp.route("/funciones", methods=["GET", "POST"])
 @admin_required
 def funciones():
@@ -613,7 +640,7 @@ def funciones():
 
             if respuesta_salas.status_code == 200:
                 datos_salas = respuesta_salas.json()
-                salas = datos_salas.get("salas", [])
+                salas, _ = _organizar_salas(datos_salas)
             else:
                 mensaje_salas = "No se pudieron cargar las salas."
 
@@ -630,6 +657,7 @@ def funciones():
         peliculas=peliculas,
         titulos_peliculas=titulos_peliculas,
         salas=salas,
+        salas_por_id={sala["id"]: sala for sala in salas},
         mensaje_salas=mensaje_salas,
         mensaje_error=mensaje_error,
         mensaje_accion=mensaje_accion,
@@ -641,40 +669,54 @@ def funciones():
 @admin_bp.route("/salas", methods=["GET", "POST"])
 @admin_required
 def salas():
-
-    token = session.get("access_token")
-
+    headers = {"Authorization": f"Bearer {session['access_token']}"}
+    errores = []
+    accion = request.form.get("accion", "crear")
     if request.method == "POST":
-            datos = {
-                "local_id": request.form.get("local", type=int),
-                "nombre": request.form.get("nombre", "").strip(),
-                "filas": request.form.get("filas", type=int),
-                "butacas_por_fila": request.form.get("butacas_por_fila", type=int),
-            }
-            try:
-                respuesta = api_post(
-                    "/salas",
-                    json=datos,
-                    headers={"Authorization": f"Bearer {token}"}
-                )
-                respuesta.raise_for_status()
-                
-            except requests.RequestException:
-                print(datos)
-        
+        try:
+            nombre = request.form.get("nombre", "").strip()
+            if not nombre or len(nombre) > 100:
+                raise ValueError("Ingresá un nombre de hasta 100 caracteres.")
+            if accion == "renombrar":
+                sala_id = request.form.get("sala_id", type=int)
+                if not sala_id or sala_id < 1:
+                    raise ValueError("Seleccioná una sala válida.")
+                respuesta = api_patch(f"/salas/{sala_id}", json={"nombre": nombre}, headers=headers)
+                estado_esperado, mensaje = 200, "Sala renombrada correctamente."
+            elif accion == "crear":
+                datos = {
+                    "local_id": request.form.get("local", type=int),
+                    "nombre": nombre,
+                    "filas": request.form.get("filas", type=int),
+                    "butacas_por_fila": request.form.get("butacas_por_fila", type=int),
+                }
+                if any(not datos[campo] or datos[campo] < 1 for campo in ("local_id", "filas", "butacas_por_fila")):
+                    raise ValueError("Seleccioná una sucursal e ingresá una distribución válida.")
+                respuesta = api_post("/salas", json=datos, headers=headers)
+                estado_esperado, mensaje = 201, "Sala creada con todas sus butacas."
+            else:
+                raise ValueError("Acción no válida.")
+            if respuesta.status_code == estado_esperado:
+                flash(mensaje, "success")
+                return redirect(url_for("admin.salas"))
+            errores = obtener_errores_api(respuesta)
+        except ValueError as exc:
+            errores = [str(exc)]
+        except requests.RequestException:
+            errores = ["No pudimos guardar la sala. Intentá nuevamente."]
 
-    salas = []
+    salas, sucursales = [], []
+    error_salas = False
     try:
-        respuesta = api_get(
-            "/salas",
-            headers={"Authorization": f"Bearer {token}"}
-            )
-        
-        salas = respuesta.json()["salas"]
-        error_salas = False
-    except requests.RequestException:
+        respuesta = api_get("/salas", headers=headers)
+        respuesta.raise_for_status()
+        salas, sucursales = _organizar_salas(respuesta.json())
+    except (requests.RequestException, ValueError, KeyError, TypeError):
         error_salas = True
-    return render_template("administrador/salas.html", salas = salas, error_salas = error_salas)
+    return render_template(
+        "administrador/salas.html", salas=salas, sucursales=sucursales,
+        error_salas=error_salas, errores=errores, accion=accion,
+    )
 
 
 @admin_bp.route("/servicios", methods=["GET", "POST"])
