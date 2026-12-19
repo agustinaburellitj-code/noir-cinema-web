@@ -1,87 +1,99 @@
 {% extends "studio/base.html" %}
 {% from "studio/components.html" import steps with context %}
 {% block title %}Seleccionar butacas | NOIR Cinema{% endblock %}
-{% block page_class %}studio-booking wrap{% endblock %}
+{% block page_class %}studio-booking cinema-booking wrap{% endblock %}
 {% block content %}
-<a class="back-link" href="{{ url_for('cliente.detalle_pelicula', pelicula_id=funcion.pelicula_id) }}">← Cambiar función</a>
-{{ steps(2) }}
+<div class="cinema-booking-nav">
+  <a class="back-link" href="{{ url_for('cliente.detalle_pelicula', pelicula_id=funcion.pelicula_id) }}">← Cambiar función</a>
+  {{ steps(2) }}
+</div>
 <header class="booking-title">
-  <h1>Seleccioná tus butacas</h1>
-  <p>Las butacas elegidas se reservan por cinco minutos al continuar.</p>
+  <h1>Elegí <em>tu lugar.</em></h1>
+  <p>Seleccioná tus butacas y explorá la vista de la pantalla antes de continuar.</p>
 </header>
 {% with mensajes = get_flashed_messages(category_filter=['error']) %}
 {% if mensajes %}<p class="notice" role="alert">{{ mensajes[0] }}</p>{% endif %}
 {% endwith %}
 {% if error %}<p class="notice" role="alert">{{ error }}</p>
 {% else %}
+{% set art = {'horizonte final':'horizonte','código nocturno':'codigo','codigo nocturno':'codigo','la última función':'ultima','la ultima funcion':'ultima','un verano contigo':'verano'} %}
+{% set clip = art.get(funcion.pelicula|lower|trim, 'noir') %}
+{% set image = ('hero-' ~ clip ~ '.webp') if clip != 'noir' else 'noir-hero.webp' %}
 <form class="booking-grid immersive-booking" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}" action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}" method="post">
-  <section class="seat-auditorium" aria-labelledby="seats-map-title">
-    <div class="auditorium-heading">
-      <div><h2 id="seats-map-title">{{ funcion.pelicula }}</h2><p>{{ funcion.sucursal }} · {{ funcion.sala }}</p></div>
-      <div><strong>{{ funcion.hora }}</strong><p>{{ funcion.fecha }}</p></div>
-    </div>
-    <div class="auditorium-switch" data-auditorium-controls hidden>
-      <div class="auditorium-modes" aria-label="Vista de la sala">
-        <button type="button" data-room-mode="3d" aria-pressed="true">Sala 3D</button>
-        <button type="button" data-room-mode="plan" aria-pressed="false">Plano</button>
+  <section class="seat-auditorium" aria-labelledby="room-title">
+    <div class="auditorium-scene" data-room-scene data-room-art="{{ url_for('static', filename='Imagenes/' ~ image) }}">
+      <div class="room-fallback" data-room-fallback>
+        <img src="{{ url_for('static', filename='Imagenes/noir-hero.webp') }}" alt="Interior de una sala de cine NOIR" width="1920" height="819">
       </div>
-      <button type="button" class="room-preview-btn" data-room-preview disabled>Vista desde mi butaca <span aria-hidden="true">↗</span></button>
-    </div>
-    <div class="auditorium-scene" data-room-scene hidden>
-      <canvas data-room-canvas role="img" aria-label="Representación tridimensional de la sala. Para elegir con teclado, usá el botón Plano."></canvas>
-      <div class="room-caption"><span data-room-caption>Elegí una butaca en la sala</span><span data-room-hint>Arrastrá para girar</span></div>
-      <div class="room-orbit" data-room-orbit>
+      <canvas data-room-canvas hidden role="img" aria-label="Representación 3D de la sala; el plano de butacas permanece disponible para elegir lugares con teclado."></canvas>
+      <video data-room-video hidden muted loop playsinline preload="metadata" aria-hidden="true">
+        <source src="{{ url_for('static', filename='Imagenes/preview-' ~ clip ~ '.webm') }}" type="video/webm">
+      </video>
+      <div class="room-overlay">
+        <h2 id="room-title" class="visually-hidden">Vista virtual de {{ funcion.sala }}</h2>
+        <div class="auditorium-switch" data-auditorium-controls hidden>
+          <div class="auditorium-modes" aria-label="Perspectiva de la sala">
+            <button type="button" data-room-mode="3d" aria-pressed="true">Vista general</button>
+            <button type="button" data-room-mode="pov" data-room-preview aria-pressed="false" disabled>Desde mi butaca</button>
+          </div>
+          <button type="button" class="room-play" data-room-play aria-pressed="false">Reproducir proyección</button>
+        </div>
+      </div>
+      <div class="room-caption">
+        <div><strong data-room-caption>Vista virtual de la sala</strong><span data-room-hint>Elegí tu ubicación en el plano.</span></div>
+        <span class="room-projection-note">Proyección ilustrativa</span>
+      </div>
+      <div class="room-orbit" data-room-orbit hidden aria-label="Girar vista general">
         <button type="button" data-room-turn="-1" aria-label="Girar sala a la izquierda">←</button>
         <button type="button" data-room-turn="0" aria-label="Centrar vista">◎</button>
         <button type="button" data-room-turn="1" aria-label="Girar sala a la derecha">→</button>
       </div>
     </div>
-    <div data-room-plan>
-    <div class="studio-screen" aria-hidden="true"><span></span><p>PANTALLA</p></div>
-    <div class="chair-map" aria-label="Mapa de butacas de {{ funcion.sala }}">
-      {% for fila in butacas %}
-      <div class="chair-row">
-        <span class="row-letter">{{ fila[0].fila }}</span>
-        <div class="chairs">
-          {% for butaca in fila %}
-            {% set disponibilidad = 'disponible' if butaca.disponible else 'no disponible' %}
-            <input class="seat-input visually-hidden" id="butaca-{{ butaca.id }}" name="butaca_ids" type="checkbox" value="{{ butaca.id }}" data-seat-id="{{ butaca.id }}" data-seat-code="{{ butaca.fila }}{{ butaca.numero }}" data-seat-row="{{ butaca.fila }}" data-seat-number="{{ butaca.numero }}" {% if not butaca.disponible %}disabled{% endif %}>
-            <label class="studio-seat state-{{ butaca.estado }}{% if not butaca.disponible %} occupied{% endif %}" for="butaca-{{ butaca.id }}" data-seat-label="{{ butaca.id }}" title="Butaca {{ butaca.fila }}{{ butaca.numero }}: {{ disponibilidad }}">
-              <span aria-hidden="true">{{ butaca.numero }}</span><span class="visually-hidden">Butaca {{ butaca.fila }}{{ butaca.numero }}, {{ disponibilidad }}</span>
-            </label>
-          {% endfor %}
-        </div>
-        <span class="row-letter" aria-hidden="true">{{ fila[0].fila }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    </div>
-    <div class="studio-legend" aria-label="Referencias del mapa">
-      <span><i aria-hidden="true"></i>Disponible</span>
-      <span><i class="legend-selected" aria-hidden="true"></i>Seleccionada</span>
-      <span><i class="legend-unavailable" aria-hidden="true"></i>No disponible</span>
-    </div>
+    <p class="room-disclaimer">Vista virtual orientativa; la distribución y la perspectiva se ilustran a partir del plano de la sala.</p>
   </section>
-  <aside class="order-ticket" aria-labelledby="seats-summary-title">
-    <div class="ticket-top">
-      <span class="ticket-mark">NOIR</span>
-      <span>Tu entrada</span>
-    </div>
-    <h2 id="seats-summary-title">Tu selección</h2>
-    <dl class="ticket-facts">
-      <div><dt>Precio por entrada</dt><dd>${{ "{:,.0f}".format(funcion.precio).replace(",", ".") }}</dd></div>
-      <div><dt>Disponibilidad</dt><dd data-seat-availability>{{ butacas_libres }} de {{ total_butacas }}</dd></div>
-    </dl>
-    <div class="ticket-perf"></div>
+  <aside class="order-ticket room-booking-panel" aria-labelledby="seats-summary-title">
+    <header class="room-film-info">
+      <div><p>{{ funcion.sucursal }} · {{ funcion.sala }}</p><h2 id="seats-summary-title">{{ funcion.pelicula }}</h2></div>
+      <p class="room-showtime"><span>{{ funcion.fecha }}</span><strong>{{ funcion.hora }} h</strong></p>
+    </header>
+    <section class="room-plan-section" data-room-plan aria-labelledby="room-plan-title" style="--seat-columns: {{ butacas|map('length')|max|default(1) }}">
+      <div class="room-plan-heading"><h3 id="room-plan-title">Seleccioná tus butacas</h3><span data-seat-availability>{{ butacas_libres }} de {{ total_butacas }}</span></div>
+      <div class="studio-screen" aria-hidden="true"><span></span><p>PANTALLA</p></div>
+      <div class="chair-map" aria-label="Mapa de butacas de {{ funcion.sala }}">
+        {% for fila in butacas %}
+        <div class="chair-row">
+          <span class="row-letter">{{ fila[0].fila }}</span>
+          <div class="chairs">
+            {% for butaca in fila %}
+              {% set disponibilidad = 'disponible' if butaca.disponible else 'no disponible' %}
+              <input class="seat-input visually-hidden" id="butaca-{{ butaca.id }}" name="butaca_ids" type="checkbox" value="{{ butaca.id }}" data-seat-id="{{ butaca.id }}" data-seat-code="{{ butaca.fila }}{{ butaca.numero }}" data-seat-row="{{ butaca.fila }}" data-seat-number="{{ butaca.numero }}" {% if not butaca.disponible %}disabled{% endif %}>
+              <label class="studio-seat state-{{ butaca.estado }}{% if not butaca.disponible %} occupied{% endif %}{% if fila|length >= 8 and loop.index == (fila|length // 2 + 1) %} room-aisle{% endif %}" for="butaca-{{ butaca.id }}" data-seat-label="{{ butaca.id }}" title="Butaca {{ butaca.fila }}{{ butaca.numero }}: {{ disponibilidad }}">
+                <span aria-hidden="true">{{ butaca.numero }}</span><span class="visually-hidden">Butaca {{ butaca.fila }}{{ butaca.numero }}, {{ disponibilidad }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <span class="row-letter" aria-hidden="true">{{ fila[0].fila }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="room-jump" data-room-jump hidden>Ver perspectiva de mi lugar <span aria-hidden="true">↑</span></button>
+      <div class="studio-legend" aria-label="Referencias del mapa">
+        <span><i aria-hidden="true"></i>Libre</span>
+        <span><i class="legend-selected" aria-hidden="true"></i>Elegida</span>
+        <span><i class="legend-unavailable" aria-hidden="true"></i>Ocupada</span>
+      </div>
+    </section>
     <div aria-live="polite" class="ticket-selection">
-      <p>Butacas elegidas</p><strong id="selected-seats">Ninguna seleccionada</strong>
+      <p>Tu selección</p><strong id="selected-seats">Ninguna seleccionada</strong>
+      <dl class="ticket-facts"><div><dt>Precio por entrada</dt><dd>${{ "{:,.0f}".format(funcion.precio).replace(",", ".") }}</dd></div></dl>
       <div class="ticket-total"><span>Total entradas</span><strong id="selected-total">$0</strong></div>
     </div>
     <p id="seat-status" role="status" aria-live="polite"></p>
     <button type="button" class="text-link" data-seat-retry hidden>Reintentar</button>
     <button class="studio-btn studio-btn--primary seat-submit" type="submit"><span>Continuar</span> <span aria-hidden="true">→</span></button>
+    <p class="room-hold-note">Tus lugares se retienen durante cinco minutos al continuar.</p>
   </aside>
 </form>
 {% endif %}
 {% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script><script src="{{ url_for('static',filename='js/auditorium.js',v=1) }}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script><script src="{{ url_for('static',filename='js/auditorium.js',v=2) }}" defer></script>{% endblock %}
