@@ -109,7 +109,7 @@ def test_catalog_integrates_screen_transport_and_programme():
     assert html.count('data-catalog-search') == 1
     assert 'class="catalog-heading"' in html
     assert 'class="program-action"' in html
-    assert 'studio.css?v=6' in html
+    assert 'studio.css?v=7' in html
     assert 'catalog_experience.js?v=4' in html
 
 
@@ -122,7 +122,7 @@ def test_room_keeps_native_seats_and_adds_perspective_controls():
     assert 'data-room-mode="pov"' in html
     assert 'data-room-preview aria-pressed="false" disabled' in html
     assert 'data-seat-row="A"' in html
-    assert 'auditorium.js?v=2' in html
+    assert 'auditorium.js?v=3' in html
     assert 'data-room-video hidden muted loop playsinline' in html
     assert 'preview-horizonte.webm' in html
     assert 'data-room-plan aria-labelledby' in html
@@ -131,3 +131,66 @@ def test_room_keeps_native_seats_and_adds_perspective_controls():
 
 def test_candy_photography_asset_is_local():
     assert app.test_client().get('/static/Imagenes/candy-menu.webp').status_code == 200
+
+
+def test_catalog_links_replace_old_photo_banner():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        html = app.test_client().get('/').get_data(as_text=True)
+    assert 'class="visit-link-grid"' in html
+    assert 'candy-editorial.webp' not in html
+    assert 'Mis entradas</strong>' in html
+
+
+def test_real_candy_photos_are_served_locally_and_used():
+    from tests.preview_noir import res
+    photos = {'Combo NOIR': 'noir', 'Combo Dúo': 'duo', 'Pochoclos clásicos': 'popcorn',
+              'Gaseosa mediana': 'cola', 'Nachos con cheddar': 'nachos', 'Chocolate': 'chocolate',
+              'Café con leche': 'coffee', 'Helado individual': 'icecream'}
+    products = [dict(id=i+1, nombre=name, descripcion=name, precio=1000) for i, name in enumerate(photos)]
+    with patch('app.routes.cliente.api_get', return_value=res({'servicios': products})):
+        response = app.test_client().get('/compras/servicios?vista=catalogo')
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    for photo in photos.values():
+        path = f'/static/Imagenes/candy-{photo}-photo.webp'
+        assert path in html
+        assert app.test_client().get(path).status_code == 200
+    assert 'Fotografías ilustrativas' in html
+    assert 'candy-menu.webp' not in html
+
+
+def test_confirmed_purchase_has_individual_qrs_and_correct_amounts():
+    from tests.preview_noir import res
+    purchase = dict(id=270, estado='confirmada', funcion_id=11, total=18000,
+                    total_entradas=13000, total_servicios=5000,
+                    servicios=[dict(nombre='Estacionamiento', subtotal=5000)],
+                    entradas=[
+                        dict(id=1, butaca=dict(fila='H',numero=5), codigo_qr='QRCINE-test-entry-one', estado='emitida'),
+                        dict(id=2, butaca=dict(fila='I',numero=9), codigo_qr='QRCINE-test-entry-used', estado='utilizada')])
+    def mock_api(path, **kwargs):
+        if path == '/compras/270':
+            assert kwargs['headers']['Authorization'] == 'Bearer test-token'
+            return res(purchase)
+        return api_get(path, **kwargs)
+    with patch('app.routes.cliente.api_get', side_effect=mock_api), app.test_client() as client:
+        with client.session_transaction() as session:
+            session['access_token'] = 'test-token'
+        response = client.get('/compras/270/confirmacion')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert html.count('data:image/svg+xml;base64,') == 1
+    assert 'QRCINE-test-entry-one' not in html
+    assert 'QRCINE-test-entry-used' not in html
+    assert 'QR de ingreso para butaca H5' in html
+    assert 'No disponible para ingreso' in html
+    assert 'Horizonte final' in html
+    assert '$18.000' in html and '$5.000' in html
+    assert 'data-print-tickets' in html
+
+    purchase['estado'] = 'cancelada'
+    with patch('app.routes.cliente.api_get', side_effect=mock_api), app.test_client() as client:
+        with client.session_transaction() as session:
+            session['access_token'] = 'test-token'
+        cancelled = client.get('/compras/270/confirmacion').get_data(as_text=True)
+    assert 'Compra cancelada' in cancelled and 'data:image/svg+xml;base64,' not in cancelled

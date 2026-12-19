@@ -60,3 +60,10 @@ test('a video texture can replace the artwork on the existing screen without reb
   assert.equal(room.screen.material.map,tex);
   assert.equal(room.seatMeshes[0].count,48);
 });
+test('seated look pans both directions and tilts without moving the physical seat',async()=>{
+ const {layoutSeats,cameraPose}=await modules;const layout=layoutSeats(rows()),seat=layout.seats[65];
+ const front=cameraPose(layout,seat),left=cameraPose(layout,seat,-.85),right=cameraPose(layout,seat,.85),up=cameraPose(layout,seat,0,1.6,.25);
+ assert.deepEqual(left.eye,front.eye);assert.deepEqual(right.eye,front.eye);assert.deepEqual(up.eye,front.eye);
+ assert.ok(left.look[0]<front.look[0]);assert.ok(right.look[0]>front.look[0]);assert.ok(up.look[1]>front.look[1]);
+ assert.deepEqual(cameraPose(layout,seat,0,1.6,0),front);
+});
