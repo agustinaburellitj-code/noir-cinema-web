@@ -109,7 +109,7 @@ def test_catalog_integrates_screen_transport_and_programme():
     assert html.count('data-catalog-search') == 1
     assert 'class="catalog-heading"' in html
     assert 'class="program-action"' in html
-    assert 'studio.css?v=5' in html
+    assert 'studio.css?v=6' in html
     assert 'catalog_experience.js?v=4' in html
 
 
@@ -119,10 +119,13 @@ def test_room_keeps_native_seats_and_adds_perspective_controls():
     assert 'data-room-canvas' in html
     assert 'data-room-plan' in html
     assert 'data-room-mode="3d"' in html
-    assert 'data-room-mode="plan"' in html
-    assert 'data-room-preview disabled' in html
+    assert 'data-room-mode="pov"' in html
+    assert 'data-room-preview aria-pressed="false" disabled' in html
     assert 'data-seat-row="A"' in html
-    assert 'auditorium.js?v=1' in html
+    assert 'auditorium.js?v=2' in html
+    assert 'data-room-video hidden muted loop playsinline' in html
+    assert 'preview-horizonte.webm' in html
+    assert 'data-room-plan aria-labelledby' in html
     assert html.count('name="butaca_ids"') == 48
 
 
