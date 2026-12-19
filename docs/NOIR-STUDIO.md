@@ -78,3 +78,7 @@ Capturas de Chromium con datos de demostración (los QR de ejemplo no son entrad
 - El historial usa los datos de la función incluidos en la compra autenticada, incluso si ya no está en la cartelera. Es compatible con la respuesta anterior del backend y muestra los datos disponibles aunque una función no pueda consultarse.
 - Las capturas anteriores reflejan iteraciones previas; los cambios actuales se pueden revisar levantando el frontend y la API actualizados.
 - Pruebas específicas: `pytest tests/test_noir_ui.py` en frontend y `pytest tests/test_compras_historial.py` en API.
+
+### Gestión de salas por sucursal
+
+La administración agrupa las salas por nombre de sucursal e informa capacidad y distribución. Permite crear una sala y modificar solamente su nombre (sin afectar butacas ni IDs existentes). El selector de funciones muestra la sucursal junto a la sala; las altas de salas no publican automáticamente películas ni funciones. También se distingue el error de configuración del catálogo externo TMDB.
