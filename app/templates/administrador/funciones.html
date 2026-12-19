@@ -33,7 +33,7 @@
                     <option value="">Seleccione una sala</option>
                     {% for sala in salas|default([]) %}
                         <option value="{{ sala.id }}">
-                            {{ sala.nombre }}
+                            {{ sala.local_nombre }} · {{ sala.nombre }}
                         </option>
                     {% endfor %}
                 </select>
@@ -113,8 +113,9 @@
 
                             <td data-label="Sala y horario">
                                 <span class="funcion-cell-value">
-                                    {{ funcion.sala_id }}
-                                    - {{ funcion.fecha_hora_formateada }}
+                                    {% set sala_funcion = salas_por_id.get(funcion.sala_id) %}
+                                    {{ sala_funcion.local_nombre ~ ' · ' ~ sala_funcion.nombre if sala_funcion else 'Sala #' ~ funcion.sala_id }}
+                                    <br>{{ funcion.fecha_hora_formateada }}
                                     <br>
                                     {{ funcion.formato or 'Sin formato' }}
                                     · {{ funcion.idioma or 'Sin idioma' }}
@@ -237,7 +238,7 @@
         <select name="sala_id" id="sala-edicion" required>
             {% for sala in salas %}
                 <option value="{{ sala.id }}">
-                    {{ sala.nombre }}
+                    {{ sala.local_nombre }} · {{ sala.nombre }}
                 </option>
             {% endfor %}
         </select>

@@ -1,117 +1,78 @@
 {% extends "administrador/base_admin.html" %}
-
 {% block title %}Salas | Administración{% endblock %}
-
 {% block admin_content %}
-
 <section class="salas-page" aria-labelledby="salas-title">
-    <header class="admin-page-heading"><div><h1 id="salas-title">Salas</h1><p>Configurá la capacidad y distribución de cada sala.</p></div></header>
-
-    <!-- Formulario creacion de salas-->
-    <details class="salas-form-section admin-create-section" aria-labelledby="cargar-sala-title">
-        <summary><h2 id="cargar-sala-title">Crear sala</h2></summary>
-
+    <header class="admin-page-heading">
+        <div><h1 id="salas-title">Salas</h1><p>Administrá las salas y su capacidad por sucursal.</p></div>
+    </header>
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <p class="admin-action-message" role="status">{{ mensaje }}</p>
+    {% endfor %}
+    {% if errores %}<div role="alert"><ul>{% for error in errores %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="room-overview">
+        <div><span>Sucursales</span><strong>{{ sucursales|length }}</strong></div>
+        <div><span>Salas activas</span><strong>{{ salas|length }}</strong></div>
+        <div><span>Butacas</span><strong>{{ salas|sum(attribute='capacidad') }}</strong></div>
+    </div>
+    <details class="salas-form-section admin-create-section" {% if errores and accion == 'crear' %}open{% endif %}>
+        <summary><h2>Crear sala</h2></summary>
+        {% if error_salas %}
+            <p role="alert">No se pudieron cargar las sucursales.</p>
+        {% else %}
         <form class="salas-form" method="post" action="{{ url_for('admin.salas') }}">
-            <label class="field-local" for="local">
-                <span>Local</span>
-                <select id="local" name="local" required>
+            <input type="hidden" name="accion" value="crear">
+            <label class="field-local"><span>Sucursal</span>
+                <select name="local" required>
                     <option value="">Seleccionar</option>
-                    <option value="1">NOIR Centro</option>
-                    <option value="2">NOIR Norte</option>
-                    <option value="3">NOIR Puerto</option>
+                    {% for local in sucursales if local.activa %}
+                    <option value="{{ local.id }}" {% if request.form.get('local') == local.id|string %}selected{% endif %}>{{ local.nombre }}</option>
+                    {% endfor %}
                 </select>
             </label>
-
-            <label class="field-nombre" for="nombre">
-                <span>Nombre de sala</span>
-                <input
-                    id="nombre"
-                    name="nombre"
-                    type="text"
-                    maxlength="100"
-                    required
-                >
+            <label class="field-nombre"><span>Nombre de sala</span>
+                <input name="nombre" type="text" maxlength="100" placeholder="Ej. Sala 3" value="{{ request.form.get('nombre','') if accion == 'crear' else '' }}" required>
             </label>
-
-            <label class="field-filas" for="filas">
-                <span>Filas</span>
-                <input
-                    id="filas"
-                    name="filas"
-                    type="number"
-                    min="1"
-                    step="1"
-                    required
-                >
+            <label class="field-filas"><span>Filas</span>
+                <input name="filas" type="number" min="1" step="1" value="{{ request.form.get('filas','') }}" required>
             </label>
-
-            <label class="field-butacas" for="butacas_por_fila">
-                <span>Butacas por fila</span>
-                <input
-                    id="butacas_por_fila"
-                    name="butacas_por_fila"
-                    type="number"
-                    min="1"
-                    step="1"
-                    required
-                >
+            <label class="field-butacas"><span>Butacas por fila</span>
+                <input name="butacas_por_fila" type="number" min="1" step="1" value="{{ request.form.get('butacas_por_fila','') }}" required>
             </label>
-
             <button type="submit">Crear sala</button>
         </form>
+        {% endif %}
     </details>
-
-    <!-- Listado de salas -->
-    <section class="salas-list-section" aria-labelledby="lista-salas-title" data-pagination data-pagination-items="tr[data-pagination-item]" data-page-size="10">
-        <h2 id="lista-salas-title">Salas registradas</h2>
-
+    {% if error_salas %}<p role="alert">No pudimos cargar las salas. Intentá nuevamente.</p>{% endif %}
+    {% for local in sucursales %}
+    <section class="room-branch" aria-labelledby="branch-{{ local.id }}">
+        <header><h2 id="branch-{{ local.id }}">{{ local.nombre }}</h2><span>{{ local.salas|length }} {{ 'sala' if local.salas|length == 1 else 'salas' }} · {{ local.salas|sum(attribute='capacidad') }} butacas</span></header>
+        {% if local.salas %}
         <div class="salas-table-wrap">
-            <table class="salas-table" >
-                <thead>
+            <table class="salas-table">
+                <thead><tr><th scope="col">Sala</th><th scope="col">Distribución</th><th scope="col">Capacidad</th><th scope="col">Acciones</th></tr></thead>
+                <tbody>
+                {% for sala in local.salas %}
                     <tr>
-                        <th scope="col">Sala</th>
-                        <th scope="col">Capacidad</th>
-                        <th scope="col">Local</th>
-                    </tr>
-                </thead>
-                <tbody data-pagination-list>
-                    {% if error_salas|default(false) %}
-                    <tr>
-                        <td class="salas-error" colspan="3" role="alert">
-                            Error cargando las salas
+                        <td><strong>{{ sala.nombre }}</strong></td>
+                        <td>{{ sala.filas }} filas × {{ sala.butacas_por_fila }}</td>
+                        <td>{{ sala.capacidad }} butacas</td>
+                        <td>
+                            <details class="room-rename" {% if errores and accion == 'renombrar' and request.form.get('sala_id') == sala.id|string %}open{% endif %}>
+                                <summary>Renombrar</summary>
+                                <form method="post">
+                                    <input type="hidden" name="accion" value="renombrar"><input type="hidden" name="sala_id" value="{{ sala.id }}">
+                                    <label class="room-rename-label">Nuevo nombre<input type="text" name="nombre" value="{{ request.form.get('nombre', sala.nombre) if accion == 'renombrar' and request.form.get('sala_id') == sala.id|string else sala.nombre }}" maxlength="100" required></label>
+                                    <button type="submit">Guardar</button>
+                                </form>
+                            </details>
                         </td>
                     </tr>
-                    {% elif salas %}
-                        {% for sala in salas %}
-                        <tr data-pagination-item>
-                            <td data-label="Sala">
-                                {{ sala.nombre|default("Sala " ~ loop.index) }}
-                            </td>
-                            <td data-label="Capacidad">
-                                {{ sala.capacidad|default(sala.filas * sala.butacas_por_fila if sala.filas is defined and sala.butacas_por_fila is defined else "—") }}
-                            </td>
-                            <td data-label="Local">
-                                {{ sala.local_id|default("—") }}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    {% else %}
-                    <tr>
-                        <td colspan="3">No hay salas para mostrar.</td>
-                    </tr>
-                    {% endif %}
+                {% endfor %}
                 </tbody>
             </table>
-
-            <div class="salas-table-footer">
-                <span>{{ salas|default([], true)|length }} Salas listadas</span>
-                <nav
-                    class="pagination"
-                    data-pagination-controls
-                    aria-label="Paginación de salas"
-                ></nav>
-            </div>
         </div>
+        {% else %}<p class="room-empty">Todavía no hay salas en esta sucursal.</p>{% endif %}
     </section>
+    {% endfor %}
 </section>
 {% endblock %}
