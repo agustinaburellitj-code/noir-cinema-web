@@ -14,12 +14,29 @@
 {% endwith %}
 {% if error %}<p class="notice" role="alert">{{ error }}</p>
 {% else %}
-<form class="booking-grid" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}" action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}" method="post">
+<form class="booking-grid immersive-booking" data-seat-selector data-seat-price="{{ funcion.precio }}" data-availability-url="{{ url_for('cliente.disponibilidad_butacas', funcion_id=funcion.id) }}" action="{{ url_for('cliente.retener_butacas', funcion_id=funcion.id) }}" method="post">
   <section class="seat-auditorium" aria-labelledby="seats-map-title">
     <div class="auditorium-heading">
       <div><h2 id="seats-map-title">{{ funcion.pelicula }}</h2><p>{{ funcion.sucursal }} · {{ funcion.sala }}</p></div>
       <div><strong>{{ funcion.hora }}</strong><p>{{ funcion.fecha }}</p></div>
     </div>
+    <div class="auditorium-switch" data-auditorium-controls hidden>
+      <div class="auditorium-modes" aria-label="Vista de la sala">
+        <button type="button" data-room-mode="3d" aria-pressed="true">Sala 3D</button>
+        <button type="button" data-room-mode="plan" aria-pressed="false">Plano</button>
+      </div>
+      <button type="button" class="room-preview-btn" data-room-preview disabled>Vista desde mi butaca <span aria-hidden="true">↗</span></button>
+    </div>
+    <div class="auditorium-scene" data-room-scene hidden>
+      <canvas data-room-canvas role="img" aria-label="Representación tridimensional de la sala. Para elegir con teclado, usá el botón Plano."></canvas>
+      <div class="room-caption"><span data-room-caption>Elegí una butaca en la sala</span><span data-room-hint>Arrastrá para girar</span></div>
+      <div class="room-orbit" data-room-orbit>
+        <button type="button" data-room-turn="-1" aria-label="Girar sala a la izquierda">←</button>
+        <button type="button" data-room-turn="0" aria-label="Centrar vista">◎</button>
+        <button type="button" data-room-turn="1" aria-label="Girar sala a la derecha">→</button>
+      </div>
+    </div>
+    <div data-room-plan>
     <div class="studio-screen" aria-hidden="true"><span></span><p>PANTALLA</p></div>
     <div class="chair-map" aria-label="Mapa de butacas de {{ funcion.sala }}">
       {% for fila in butacas %}
@@ -28,7 +45,7 @@
         <div class="chairs">
           {% for butaca in fila %}
             {% set disponibilidad = 'disponible' if butaca.disponible else 'no disponible' %}
-            <input class="seat-input visually-hidden" id="butaca-{{ butaca.id }}" name="butaca_ids" type="checkbox" value="{{ butaca.id }}" data-seat-id="{{ butaca.id }}" data-seat-code="{{ butaca.fila }}{{ butaca.numero }}" {% if not butaca.disponible %}disabled{% endif %}>
+            <input class="seat-input visually-hidden" id="butaca-{{ butaca.id }}" name="butaca_ids" type="checkbox" value="{{ butaca.id }}" data-seat-id="{{ butaca.id }}" data-seat-code="{{ butaca.fila }}{{ butaca.numero }}" data-seat-row="{{ butaca.fila }}" data-seat-number="{{ butaca.numero }}" {% if not butaca.disponible %}disabled{% endif %}>
             <label class="studio-seat state-{{ butaca.estado }}{% if not butaca.disponible %} occupied{% endif %}" for="butaca-{{ butaca.id }}" data-seat-label="{{ butaca.id }}" title="Butaca {{ butaca.fila }}{{ butaca.numero }}: {{ disponibilidad }}">
               <span aria-hidden="true">{{ butaca.numero }}</span><span class="visually-hidden">Butaca {{ butaca.fila }}{{ butaca.numero }}, {{ disponibilidad }}</span>
             </label>
@@ -37,6 +54,7 @@
         <span class="row-letter" aria-hidden="true">{{ fila[0].fila }}</span>
       </div>
       {% endfor %}
+    </div>
     </div>
     <div class="studio-legend" aria-label="Referencias del mapa">
       <span><i aria-hidden="true"></i>Disponible</span>
@@ -66,4 +84,4 @@
 </form>
 {% endif %}
 {% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script><script src="{{ url_for('static',filename='js/auditorium.js',v=1) }}" defer></script>{% endblock %}

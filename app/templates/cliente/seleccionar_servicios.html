@@ -22,9 +22,9 @@
 
 <section class="candy-heading" aria-labelledby="candy-title">
     <div>
-        <h1 id="candy-title">Elegí tus snacks</h1>
+        <h1 id="candy-title">Candy <em>bar.</em></h1>
     </div>
-    <p>Agregá tus productos favoritos a la compra.</p>
+    <p>{% if en_compra %}Completá tu función con algo rico. Este paso es opcional.{% else %}Descubrí nuestros combos, favoritos y pequeños placeres para acompañar la función.{% endif %}</p>
 </section>
 
 {% if not en_compra %}
@@ -45,7 +45,7 @@
 <section class="candy-products" id="productos-candy" aria-labelledby="products-title">
     <div class="candy-products-heading">
         <div>
-            <h2 id="products-title">Productos de Candy</h2>
+            <h2 id="products-title">El menú</h2>
         </div>
         <p>{{ productos|length }} opciones disponibles</p>
     </div>
@@ -55,8 +55,8 @@
     {% endif %}
 
     {#
-        El formulario envía la selección con GET a otra ruta de Flask. No usa
-        JavaScript ni fetch: Jinja ya recibió el catálogo desde el servidor.
+        El formulario envía la selección con GET a otra ruta de Flask. JavaScript
+        únicamente mejora los controles y el subtotal; Flask valida los precios.
     #}
     <form id="candy-selection-form" class="candy-selection-form" action="{{ url_for('cliente.resumen_compra') }}" method="get">
         {% if en_compra %}
@@ -66,49 +66,49 @@
         <input type="hidden" name="cantidad_{{ estacionamiento.id }}" value="{{ cantidades.get(estacionamiento.id, 1) }}">
         {% endif %}
         {% endif %}
+        {% set fotos = {'combo noir': 'noir', 'combo paradiso': 'noir', 'combo dúo': 'duo', 'pochoclos clásicos': 'popcorn', 'gaseosa mediana': 'cola', 'nachos con cheddar': 'nachos', 'chocolate': 'chocolate', 'café con leche': 'coffee', 'helado individual': 'icecream'} %}
         <div class="candy-list">
         {% for producto in productos %}
-        <article class="candy-card">
-
+        {% set foto = fotos.get(producto.nombre|lower|trim, '') %}
+        <article class="candy-card" data-candy-card data-candy-price="{{ producto.precio }}">
+            <div class="candy-product-art{% if foto %} candy-photo--{{ foto }}{% else %} candy-photo--fallback{% endif %}" aria-hidden="true">
+                {% if not foto %}<span>{{ producto.nombre }}</span>{% endif %}
+            </div>
             <div class="candy-card-content">
-                <p class="candy-product-category">{{ producto.categoria }}</p>
-                <h3>{{ producto.nombre }}</h3>
-                <p>{{ producto.descripcion }}</p>
-                <div class="candy-card-actions">
-                    <strong>${{ "{:,.0f}".format(producto.precio).replace(",", ".") }}</strong>
-                    {% if en_compra %}
-                    <div class="candy-product-selection">
-                        <label for="cantidad-{{ producto.id }}">Cantidad</label>
-                        <input
-                            id="cantidad-{{ producto.id }}"
-                            name="cantidad_{{ producto.id }}"
-                            type="number"
-                            min="1"
-                            value="{{ cantidades.get(producto.id, 1) }}"
-                        >
-                        <input
-                            class="candy-product-checkbox"
-                            id="servicio-{{ producto.id }}"
-                            name="servicio_ids"
-                            type="checkbox"
-                            value="{{ producto.id }}"
-                            {% if producto.id in servicio_ids %}checked{% endif %}
-                        >
-                        <label class="candy-add-product" for="servicio-{{ producto.id }}">
-                            Agregar
-                        </label>
-                    </div>
-                    {% endif %}
+                <div class="candy-card-heading">
+                    <h3>{{ producto.nombre }}</h3>
+                    <strong class="candy-price">${{ "{:,.0f}".format(producto.precio).replace(",", ".") }}</strong>
                 </div>
+                <p>{{ producto.descripcion }}</p>
+                {% if en_compra %}
+                <div class="candy-card-actions">
+                    <div class="candy-quantity">
+                        <label class="visually-hidden" for="cantidad-{{ producto.id }}">Cantidad de {{ producto.nombre }}</label>
+                        <button type="button" data-candy-minus aria-label="Reducir cantidad de {{ producto.nombre }}">−</button>
+                        <input id="cantidad-{{ producto.id }}" name="cantidad_{{ producto.id }}" type="number" min="1" step="1" value="{{ cantidades.get(producto.id, 1) }}" data-candy-quantity>
+                        <button type="button" data-candy-plus aria-label="Aumentar cantidad de {{ producto.nombre }}">+</button>
+                    </div>
+                    <input class="candy-product-checkbox visually-hidden" id="servicio-{{ producto.id }}" name="servicio_ids" type="checkbox" value="{{ producto.id }}" {% if producto.id in servicio_ids %}checked{% endif %} data-candy-choice>
+                    <label class="candy-add-product" for="servicio-{{ producto.id }}">
+                        <span class="candy-add-idle">Agregar <span aria-hidden="true">+</span></span>
+                        <span class="candy-add-active">Agregado <span aria-hidden="true">✓</span></span>
+                        <span class="visually-hidden">{{ producto.nombre }}</span>
+                    </label>
+                </div>
+                {% endif %}
             </div>
         </article>
         {% endfor %}
         </div>
 
         {% if en_compra %}
-        <div class="candy-flow-actions">
+        <div class="candy-flow-actions candy-basket">
+            <div class="candy-basket-total" aria-live="polite">
+                <span data-candy-count>Sin productos seleccionados</span>
+                <strong data-candy-total>$0</strong>
+            </div>
             <a class="candy-secondary-action" href="{{ resumen_url }}">Continuar sin productos</a>
-            <button class="candy-primary-action" type="submit">Revisar compra</button>
+            <button class="candy-primary-action" type="submit">Revisar compra <span aria-hidden="true">→</span></button>
         </div>
         {% else %}
         <div class="candy-flow-actions">
@@ -122,6 +122,7 @@
 {% block extra_scripts %}
 {% if en_compra %}
 <script src="{{ url_for('static', filename='js/hold_timer.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/candy_selection.js', v=1) }}" defer></script>
 {% endif %}
 {% endblock %}
 
