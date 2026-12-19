@@ -254,3 +254,42 @@ def test_admin_shell_has_own_design_and_retains_permissions():
             text=response.get_data(as_text=True)
             assert 'admin_studio.css' in text and 'aria-current="page"' in text
             assert 'admin-sidebar' in text and 'noir.css' not in text
+
+
+def test_room_inventory_names_real_branches_and_edits_only_name():
+    from unittest.mock import Mock
+    from tests.preview_noir import res
+    rooms = dict(
+        salas=[dict(id=4, local_id=1, nombre="Sala 1", filas=6, butacas_por_fila=8, capacidad=48),
+               dict(id=5, local_id=9, nombre="Sala 1", filas=8, butacas_por_fila=10, capacidad=80)],
+        locales=[dict(id=1, nombre="NOIR Cinema Centro", activa=True),
+                 dict(id=9, nombre="NOIR Cinema Sur", activa=True),
+                 dict(id=10, nombre="NOIR Cinema Oeste", activa=True)],
+    )
+    def response(path, **kwargs):
+        if path == "/salas":
+            return res(rooms)
+        return res({"funciones": [], "peliculas": []})
+    patch_mock = Mock(return_value=res({}))
+    with patch("app.routes.admin.api_get",side_effect=response), \
+         patch("app.routes.admin.api_patch",patch_mock), app.test_client() as client:
+        with client.session_transaction() as session:
+            session["access_token"] = "test-token"
+            session["usuario"] = {"rol":"administrador"}
+        page = client.get("/admin/salas").get_data(as_text=True)
+        assert "NOIR Cinema Centro" in page and "NOIR Cinema Sur" in page
+        assert "NOIR Cinema Oeste" in page and "Todavía no hay salas" in page
+        functions = client.get("/admin/funciones").get_data(as_text=True)
+        assert "NOIR Cinema Centro · Sala 1" in functions and "NOIR Cinema Sur · Sala 1" in functions
+        response = client.post("/admin/salas",data={"accion":"renombrar","sala_id":4,"nombre":"Sala 2"})
+        assert response.status_code == 302
+    patch_mock.assert_called_once_with("/salas/4",json={"nombre":"Sala 2"},headers={"Authorization":"Bearer test-token"})
+
+
+def test_missing_external_catalog_configuration_is_actionable():
+    from app.routes.admin import obtener_errores_api
+    from tests.preview_noir import res
+    response = res({"codigo":"CATALOGO_NO_CONFIGURADO"})
+    response.status_code = 503
+    message = obtener_errores_api(response)[0]
+    assert "MOVIES_API_KEY" in message and ".env" in message
