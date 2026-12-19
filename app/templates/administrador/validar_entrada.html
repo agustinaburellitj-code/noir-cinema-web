@@ -2,9 +2,6 @@
 
 {% block title %}Validar entrada | Administración{% endblock %}
 
-{% block extra_styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/validar_entrada.css') }}">
-{% endblock %}
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/jsQR.js') }}" defer></script>
@@ -13,11 +10,7 @@
 
 {% block admin_content %}
 
-<h1>Validar entrada QR</h1>
-
-<p>
-    Escaneá o ingresá el código QR para comprobar si la entrada permite el ingreso.
-</p>
+<header class="admin-page-heading"><div><h1>Validar entrada</h1><p>Escaneá o ingresá el código QR para comprobar si la entrada permite el ingreso.</p></div></header>
 
 <form class="validar-entrada-form"
       method="POST"

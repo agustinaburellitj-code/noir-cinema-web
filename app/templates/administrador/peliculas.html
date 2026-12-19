@@ -3,58 +3,12 @@
 {% block title %}Películas | Administración{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/peliculas.css') }}">
 
 <section class="peliculas-page" aria-labelledby="peliculas-title">
-    <h1 id="peliculas-title">Películas</h1>
+    <header class="admin-page-heading"><div><h1 id="peliculas-title">Películas</h1><p>Administrá las películas disponibles para programar funciones.</p></div><button class="admin-primary" type="button" data-pelicula-open="crear">Añadir película <span aria-hidden="true">+</span></button></header>
     {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
     <p role="{{ 'alert' if categoria == 'error' else 'status' }}">{{ mensaje }}</p>
     {% endfor %}
-    <!-- PELICULAS API-->
-    <section class="peliculas-lista" aria-labelledby="api-title">
-        <h2 id="api-title">Catálogo externo</h2>
-        {% if errores_externos %}
-        <div role="alert">
-            <ul>
-                {% for error in errores_externos %}
-                <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-        <form action="{{ url_for('admin.peliculas') }}" method="get">
-            <input type="hidden" name="titulo" value="{{ titulo }}">
-            <label class="peliculas-busqueda">
-                <span aria-hidden="true">⌕</span>
-                <input
-                    type="search"
-                    name="titulo_externo"
-                    value="{{ titulo_externo }}"
-                    placeholder="Buscar película por nombre"
-                    aria-label="Buscar película en el catálogo externo"
-                >
-            </label>
-        </form>
-        <div class="peliculas-rows">
-            {% for pelicula in peliculas_api %}
-            <div class="pelicula-row">
-                <span class="pelicula-nombre">{{ pelicula.titulo }}</span>
-                <a class="pelicula-button" href="{{ url_for('admin.seleccionar_pelicula_externa', id_externo=pelicula.id_externo, titulo=titulo, titulo_externo=titulo_externo) }}">Añadir</a>
-            </div>
-            {% else %}
-            {% if not errores_externos %}
-            {% if titulo_externo %}
-            <p>No se encontraron películas en el catálogo externo.</p>
-            {% else %}
-            <p>Ingresá un título para buscar en el catálogo externo.</p>
-            {% endif %}
-            {% endif %}
-            {% endfor %}
-        </div>
-        <footer class="peliculas-footer">
-            <span>{{ peliculas_api|length }} películas listadas</span>
-        </footer>
-    </section>
     <!-- Peliculas sistema-->
     <section class="peliculas-lista" aria-labelledby="sistema-title" data-pagination  data-pagination-items=".pelicula-row" data-page-size="10">
         <h2 id="sistema-title">Películas de NOIR Cinema</h2>
@@ -83,7 +37,11 @@
         <div class="peliculas-rows" data-pagination-list>
             {% for pelicula in peliculas %}
             <div class="pelicula-row">
-                <span class="pelicula-nombre">{{ pelicula.titulo }}</span>
+                <div class="admin-movie">
+                    {% if pelicula.poster_url %}<img src="{{ pelicula.poster_url|noir_poster }}" alt="" loading="lazy" width="52" height="78">{% else %}<span class="admin-poster-placeholder">N</span>{% endif %}
+                    <div><strong class="pelicula-nombre">{{ pelicula.titulo }}</strong><small>{{ pelicula.genero }}{% if pelicula.duracion_minutos %} · {{ pelicula.duracion_minutos }} min{% endif %}{% if pelicula.clasificacion %} · {{ pelicula.clasificacion }}{% endif %}</small></div>
+                </div>
+                <span class="admin-status {{ 'is-active' if pelicula.activa else 'is-inactive' }}">{{ 'Activa' if pelicula.activa else 'Inactiva' }}</span>
                 <div class="pelicula-actions">
                     <button
                         type="button"
@@ -132,6 +90,52 @@
             ></nav>
         </footer>
     </section>
+    <!-- PELICULAS API-->
+    <section class="peliculas-lista" aria-labelledby="api-title">
+        <h2 id="api-title">Catálogo externo</h2>
+        {% if errores_externos %}
+        <div role="alert">
+            <ul>
+                {% for error in errores_externos %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        <form action="{{ url_for('admin.peliculas') }}" method="get">
+            <input type="hidden" name="titulo" value="{{ titulo }}">
+            <label class="peliculas-busqueda">
+                <span aria-hidden="true">⌕</span>
+                <input
+                    type="search"
+                    name="titulo_externo"
+                    value="{{ titulo_externo }}"
+                    placeholder="Buscar película por nombre"
+                    aria-label="Buscar película en el catálogo externo"
+                >
+            </label>
+        </form>
+        <div class="peliculas-rows">
+            {% for pelicula in peliculas_api %}
+            <div class="pelicula-row">
+                <span class="pelicula-nombre">{{ pelicula.titulo }}</span>
+                <a class="pelicula-button" href="{{ url_for('admin.seleccionar_pelicula_externa', id_externo=pelicula.id_externo, titulo=titulo, titulo_externo=titulo_externo) }}">Añadir</a>
+            </div>
+            {% else %}
+            {% if not errores_externos %}
+            {% if titulo_externo %}
+            <p>No se encontraron películas en el catálogo externo.</p>
+            {% else %}
+            <p>Ingresá un título para buscar en el catálogo externo.</p>
+            {% endif %}
+            {% endif %}
+            {% endfor %}
+        </div>
+        <footer class="peliculas-footer">
+            <span>{{ peliculas_api|length }} películas listadas</span>
+        </footer>
+    </section>
+
 </section>
 
 {% set crear_url = url_for('admin.crear_pelicula', titulo=titulo, titulo_externo=titulo_externo) %}

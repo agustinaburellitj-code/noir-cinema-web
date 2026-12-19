@@ -3,10 +3,9 @@
 {% block title %}Servicios | Administración{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/servicios.css') }}">
 
 <section class="servicios-page" aria-labelledby="servicios-title">
-    <h1 id="servicios-title" class="servicios-title">Servicios</h1>
+    <header class="admin-page-heading"><div><h1 id="servicios-title">Candy y servicios</h1><p>Gestioná el menú, los precios y los servicios adicionales.</p></div></header>
     {% if error_servicios %}
     <p role="alert">
         No se pudo completar la operación.
@@ -15,8 +14,8 @@
     {% endif %}
 
     <!-- Formulario POST-->
-    <section class="servicio-form-section" aria-labelledby="crear-servicio-title">
-        <h2 id="crear-servicio-title">Crear servicio</h2>
+    <details class="servicio-form-section admin-create-section" aria-labelledby="crear-servicio-title" {% if error_servicios %}open{% endif %}>
+        <summary><h2 id="crear-servicio-title">Nuevo servicio</h2></summary>
 
         <form
             class="servicio-form"
@@ -52,7 +51,7 @@
 
             <button class="servicio-button" type="submit">Crear servicio</button>
         </form>
-    </section>
+    </details>
     
     <!-- LISTADO GET -->
     <div class="servicios-list" data-pagination  data-pagination-items=".servicio-row" data-page-size="10">
@@ -64,7 +63,7 @@
                 <div class="servicio-info">
                     <h2 class="servicio-name">{{ servicio.nombre }}</h2>
                     <p class="servicio-description">{{ servicio.descripcion }}</p>
-                    <span class="servicio-price">${{ servicio.precio }}</span>
+                    <span class="servicio-price">${{ "{:,.0f}".format(servicio.precio|float).replace(",", ".") }}</span> <span class="admin-status {{ 'is-active' if servicio.activo else 'is-inactive' }}">{{ 'Activo' if servicio.activo else 'Inactivo' }}</span>
                 </div>
 
                 <div class="servicio-actions">

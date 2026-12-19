@@ -3,8 +3,6 @@
 {% block title %}Estadísticas | Administración{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/estadisticas.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/estadisticas_extra.css') }}">
 
 {# Porcentaje con coma decimal: 67.89 -> "67,9 %" #}
 {% macro pct(valor) -%}
@@ -41,7 +39,7 @@
 {%- endmacro %}
 
 <section class="estadisticas-page" aria-labelledby="estadisticas-title">
-    <h1 id="estadisticas-title">Estadísticas</h1>
+    <header class="admin-page-heading"><div><h1 id="estadisticas-title">Estadísticas</h1><p>Consultá ventas, ocupación y cancelaciones del cine.</p></div></header>
 
     <!-- Filtro por fechas -->
     <form class="stat-filtros" method="get" action="{{ url_for('admin.estadisticas') }}">

@@ -1,18 +1,48 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="admin-layout">
-    <aside class="admin-nav">
-        <h2>Administración</h2>
-        <a href="{{ url_for('admin.peliculas') }}">Películas</a>
-        <a href="{{ url_for('admin.funciones') }}">Funciones</a>
-        <a href="{{ url_for('admin.salas') }}">Salas</a>
-        <a href="{{ url_for('admin.servicios') }}">Servicios</a>
-        <a href="{{ url_for('admin.estadisticas') }}">Estadísticas</a>
-        <a href="{{ url_for('admin.validar_entrada') }}">Validar entrada</a>
-    </aside>
-    <section class="panel admin-content">{% block admin_content %}{% endblock %}</section>
-</div>
-<script src="{{ url_for('static', filename='js/paginacion.js') }}" defer></script>
-{% endblock %}
-
-
+<!doctype html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10100f">
+    <title>{% block title %}Administración | NOIR Cinema{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='Imagenes/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/studio.css', v=8) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_studio.css', v=1) }}">
+    {% block extra_styles %}{% endblock %}
+</head>
+<body class="studio admin-studio">
+    <a class="skip-link" href="#admin-main">Saltar al contenido</a>
+    {% set links = [('estadisticas','Estadísticas','/admin/estadisticas'),('peliculas','Películas','/admin/peliculas'),('funciones','Funciones','/admin/funciones'),('salas','Salas','/admin/salas'),('servicios','Candy y servicios','/admin/servicios'),('validar_entrada','Validar entrada','/admin/entradas')] %}
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="studio-brand admin-brand" href="{{ url_for('admin.estadisticas') }}">NOIR<small>CINEMA</small></a>
+            <p class="admin-sidebar-caption">Administración</p>
+            <nav class="admin-navigation" aria-label="Navegación de administración">
+                {% for endpoint,label,path in links %}
+                <a href="{{ url_for('admin.' ~ endpoint) }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>
+                    <span class="admin-nav-mark" aria-hidden="true"></span><span>{{ label }}</span><span class="admin-nav-arrow" aria-hidden="true">›</span>
+                </a>
+                {% endfor %}
+            </nav>
+            <div class="admin-sidebar-bottom">
+                <a href="{{ url_for('cliente.cartelera') }}">Ver cine <span aria-hidden="true">↗</span></a>
+                <form action="{{ url_for('auth.logout') }}" method="post"><button type="submit">Cerrar sesión <span aria-hidden="true">→</span></button></form>
+            </div>
+        </aside>
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <span class="admin-breadcrumb">Administración <span aria-hidden="true">/</span> {% for endpoint,label,path in links if request.path.startswith(path) %}{{ label }}{% endfor %}</span>
+                <a class="admin-user" href="{{ url_for('auth.perfil') }}">
+                    <span class="admin-avatar" aria-hidden="true">{{ session.get('usuario', {}).get('nombre','A')[:1]|upper }}</span>
+                    <span><strong>{{ session.get('usuario', {}).get('nombre','Administrador') }}</strong><small>Administrador</small></span>
+                </a>
+            </header>
+            <main class="admin-content" id="admin-main">
+                {% block admin_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/paginacion.js') }}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

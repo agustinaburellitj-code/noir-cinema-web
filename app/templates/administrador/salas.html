@@ -3,23 +3,22 @@
 {% block title %}Salas | Administración{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/salas.css') }}">
 
 <section class="salas-page" aria-labelledby="salas-title">
-    <h1 id="salas-title" class="salas-title">Salas</h1>
+    <header class="admin-page-heading"><div><h1 id="salas-title">Salas</h1><p>Configurá la capacidad y distribución de cada sala.</p></div></header>
 
     <!-- Formulario creacion de salas-->
-    <section class="salas-form-section" aria-labelledby="cargar-sala-title">
-        <h2 id="cargar-sala-title">Cargar Sala</h2>
+    <details class="salas-form-section admin-create-section" aria-labelledby="cargar-sala-title">
+        <summary><h2 id="cargar-sala-title">Crear sala</h2></summary>
 
         <form class="salas-form" method="post" action="{{ url_for('admin.salas') }}">
             <label class="field-local" for="local">
                 <span>Local</span>
                 <select id="local" name="local" required>
                     <option value="">Seleccionar</option>
-                    <option value="1">Local 1</option>
-                    <option value="2">Local 2</option>
-                    <option value="3">Local 3</option>
+                    <option value="1">NOIR Centro</option>
+                    <option value="2">NOIR Norte</option>
+                    <option value="3">NOIR Puerto</option>
                 </select>
             </label>
 
@@ -58,19 +57,19 @@
                 >
             </label>
 
-            <button type="submit">Cargar</button>
+            <button type="submit">Crear sala</button>
         </form>
-    </section>
+    </details>
 
     <!-- Listado de salas -->
     <section class="salas-list-section" aria-labelledby="lista-salas-title" data-pagination data-pagination-items="tr[data-pagination-item]" data-page-size="10">
-        <h2 id="lista-salas-title">Lista de Salas</h2>
+        <h2 id="lista-salas-title">Salas registradas</h2>
 
         <div class="salas-table-wrap">
             <table class="salas-table" >
                 <thead>
                     <tr>
-                        <th scope="col">Lista de Funciones</th>
+                        <th scope="col">Sala</th>
                         <th scope="col">Capacidad</th>
                         <th scope="col">Local</th>
                     </tr>
@@ -85,11 +84,11 @@
                     {% elif salas %}
                         {% for sala in salas %}
                         <tr data-pagination-item>
-                            <td data-label="Lista de Funciones">
+                            <td data-label="Sala">
                                 {{ sala.nombre|default("Sala " ~ loop.index) }}
                             </td>
                             <td data-label="Capacidad">
-                                {{ sala.capacidad|default("—") }}
+                                {{ sala.capacidad|default(sala.filas * sala.butacas_por_fila if sala.filas is defined and sala.butacas_por_fila is defined else "—") }}
                             </td>
                             <td data-label="Local">
                                 {{ sala.local_id|default("—") }}

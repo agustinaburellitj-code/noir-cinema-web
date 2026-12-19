@@ -3,20 +3,17 @@
 {% block title %}Funciones | Administración{% endblock %}
 
 {% block admin_content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/funciones.css', v='busqueda-titulo') }}">
 
 <section class="funciones-page" aria-labelledby="funciones-title">
-    <h1 id="funciones-title">Funciones</h1>
+    <header class="admin-page-heading"><div><h1 id="funciones-title">Funciones</h1><p>Programá funciones, consultá horarios y administrá su publicación.</p></div></header>
 
+    {% if mensaje_accion %}<p class="admin-action-message" role="status">{{ mensaje_accion }}</p>{% endif %}
     <div class="funciones-layout">
-        <details class="funciones-panel funcion-form-card">
+        <details class="funciones-panel funcion-form-card" {% if mensaje_accion and not request.form.get("accion") %}open{% endif %}>
             <summary class="funciones-panel-summary">
-                <h2 id="generar-title">Generar función</h2>
+                <h2 id="generar-title">Nueva función</h2>
                 <span class="funciones-panel-chevron" aria-hidden="true"></span>
             </summary>
-            {% if mensaje_accion %}
-                <p>{{ mensaje_accion }}</p>
-            {% endif %}
 
             <form class="funcion-form" method="post">
                 <label for="pelicula">Película</label>
@@ -75,11 +72,11 @@
                     {% endfor %}
                 </select>
 
-                <button type="submit">Generar</button>
+                <button type="submit">Crear función</button>
             </form>
         </details>
 
-        <details class="funciones-panel funciones-list-section">
+        <details class="funciones-panel funciones-list-section" open>
             <summary class="funciones-panel-summary">
                 <h2 id="lista-funciones-title">Listado de funciones</h2>
                 <span class="funciones-panel-chevron" aria-hidden="true"></span>
@@ -125,7 +122,7 @@
                             </td>
 
                             <td data-label="Estado">
-                                <span class="funcion-cell-value">{{ funcion.estado }}</span>
+                                <span class="admin-status {{ 'is-active' if funcion.estado == 'programada' else 'is-inactive' }}">{{ funcion.estado|capitalize }}</span>
                             </td>
 
 
@@ -213,7 +210,7 @@
             <button
                 type="button"
                 data-cerrar-dialog
-                class="funcion-dialog-close"
+                class="funcion-dialog-close" aria-label="Cerrar diálogo"
             >
                 ×
             </button>
