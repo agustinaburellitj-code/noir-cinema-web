@@ -142,3 +142,21 @@
 @media(prefers-reduced-motion:reduce){.admin-studio *{transition:none!important;scroll-behavior:auto!important}}
 
 .admin-action-message{padding:13px 15px;border-left:2px solid var(--gold);background:#211d18;color:var(--cream);margin-bottom:16px}
+
+/* Rooms grouped by cinema, so repeated room numbers are unambiguous. */
+.room-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--admin-line);margin-bottom:27px}
+.room-overview>div{padding:19px 22px;border-right:1px solid var(--admin-line);display:grid;gap:6px}
+.room-overview>div:first-child{padding-left:0}.room-overview>div:last-child{border-right:0}
+.room-overview span,.room-branch>header>span,.room-empty{font-size:12px;color:var(--muted)}
+.room-overview strong{font:400 clamp(28px,4vw,45px)/1.05 var(--display);color:var(--gold)}
+.room-branch{margin:24px 0 34px}
+.room-branch>header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:12px}
+.room-branch>header h2{margin:0}
+.room-branch .salas-table{min-width:560px}
+.room-branch td:first-child strong{font-size:14px;font-weight:600;color:var(--cream)}
+.room-rename summary{width:max-content;cursor:pointer;color:var(--gold);font-size:12px}
+.room-rename form{display:flex;align-items:end;gap:8px;margin-top:10px}
+.room-rename-label{font-size:11px;color:var(--muted);display:grid;gap:5px;min-width:100px}
+.admin-content .room-rename input{min-height:34px;max-width:175px;padding:7px 9px}
+.admin-content .room-rename button{min-height:34px;padding:7px 10px;background:var(--gold);color:var(--ink)}
+@media(max-width:600px){.room-overview>div{padding:13px 6px}.room-overview span{font-size:11px}.room-branch>header{align-items:flex-start;flex-direction:column;gap:2px}}
