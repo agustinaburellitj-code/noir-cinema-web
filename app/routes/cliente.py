@@ -15,6 +15,8 @@ from flask import (
     url_for,
 )
 
+from app.services.ticket_qr import ticket_qr_data_uri
+
 from app.services.api_client import (
     api_delete,
     api_get,
@@ -32,6 +34,7 @@ PANTALLAS_DE_COMPRA = {
     "cliente.seleccionar_servicios",
     "cliente.resumen_compra",
     "cliente.pago_pendiente",
+    "cliente.confirmacion_compra",
 }
 
 
@@ -1241,9 +1244,25 @@ def confirmacion_compra(compra_id):
         int(compra.get("total_servicios", 0)) - total_estacionamiento,
     )
 
+    # Old purchases may no longer have a public showtime; still display their
+    # persisted tickets and amounts even if the supplementary lookup fails.
+    funcion = None
+    try:
+        funcion = _cargar_contexto_funcion(compra["funcion_id"])
+    except (requests.exceptions.RequestException, KeyError, TypeError, ValueError):
+        current_app.logger.info("No se pudo cargar la función de la compra %s", compra_id)
+
+    qr_entradas = {}
+    if compra.get("estado") == "confirmada":
+        for entrada in compra.get("entradas", []):
+            if entrada.get("estado") == "emitida" and entrada.get("codigo_qr"):
+                qr_entradas[entrada["id"]] = ticket_qr_data_uri(entrada["codigo_qr"])
+
     return render_template(
         "cliente/confirmacion_compra.html",
         compra=compra,
+        funcion=funcion,
+        qr_entradas=qr_entradas,
         total_productos=total_productos,
         total_estacionamiento=total_estacionamiento,
     )
