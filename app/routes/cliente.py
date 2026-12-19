@@ -35,6 +35,7 @@ PANTALLAS_DE_COMPRA = {
     "cliente.resumen_compra",
     "cliente.pago_pendiente",
     "cliente.confirmacion_compra",
+    "cliente.mis_entradas",
 }
 
 
@@ -115,6 +116,33 @@ def _cargar_contexto_funcion(funcion_id):
         ),
         "precio": int(funcion_api["precio"]),
     }
+
+
+def _contexto_compra(compra, cache=None):
+    """Prefer authenticated purchase metadata; tolerate older API versions."""
+    datos = compra.get("funcion")
+    if isinstance(datos, dict) and datos.get("pelicula"):
+        try:
+            fecha_hora = datetime.fromisoformat(datos["fecha_hora"])
+            return {
+                **datos,
+                "fecha": fecha_hora.strftime("%d/%m/%Y"),
+                "hora": fecha_hora.strftime("%H:%M"),
+            }
+        except (KeyError, TypeError, ValueError):
+            current_app.logger.info("Fecha de función no disponible para compra %s", compra.get("id"))
+    funcion_id = compra.get("funcion_id")
+    if cache is not None and funcion_id in cache:
+        return cache[funcion_id]
+    contexto = None
+    try:
+        if funcion_id:
+            contexto = _cargar_contexto_funcion(funcion_id)
+    except (requests.exceptions.RequestException, KeyError, TypeError, ValueError):
+        current_app.logger.info("Función histórica %s fuera de cartelera", funcion_id)
+    if cache is not None:
+        cache[funcion_id] = contexto
+    return contexto
 
 
 def _agrupar_butacas_por_fila(butacas):
@@ -1244,13 +1272,7 @@ def confirmacion_compra(compra_id):
         int(compra.get("total_servicios", 0)) - total_estacionamiento,
     )
 
-    # Old purchases may no longer have a public showtime; still display their
-    # persisted tickets and amounts even if the supplementary lookup fails.
-    funcion = None
-    try:
-        funcion = _cargar_contexto_funcion(compra["funcion_id"])
-    except (requests.exceptions.RequestException, KeyError, TypeError, ValueError):
-        current_app.logger.info("No se pudo cargar la función de la compra %s", compra_id)
+    funcion = _contexto_compra(compra)
 
     qr_entradas = {}
     if compra.get("estado") == "confirmada":
@@ -1270,40 +1292,52 @@ def confirmacion_compra(compra_id):
 
 @cliente_bp.get("/mis-entradas")
 def mis_entradas():
-    # Flask consulta el historial protegido y adapta la respuesta al template.
-    headers = obtener_headers()
-    entradas_data = []
-
     if not session.get("access_token"):
         return redirect(url_for("auth.login", next=request.path))
 
+    entradas_data = []
+    error = None
     try:
-        response = api_get("/compras", headers=headers)
-
+        response = api_get("/compras", headers=obtener_headers())
         if response.status_code == 401:
             session.clear()
             return redirect(url_for("auth.login", next=request.path))
-
-        if response.status_code == 200:
-            for compra in response.json().get("compras", []):
-                funcion = _cargar_contexto_funcion(compra["funcion_id"])
-                fecha = datetime.fromisoformat(compra["fecha_hora"])
-                entradas_data.append(
-                    {
-                        "id": compra["id"],
-                        "pelicula": funcion["pelicula"],
-                        "fecha": fecha.strftime("%d/%m/%Y"),
-                        "monto": f"{int(compra['total']):,}".replace(",", "."),
-                        "estado": compra["estado"].capitalize(),
-                    }
-                )
-        else:
-            flash("No se pudo obtener el historial de compras.", "error")
-    except (requests.exceptions.RequestException, KeyError, TypeError, ValueError):
+        response.raise_for_status()
+        compras = response.json().get("compras", [])
+        if not isinstance(compras, list):
+            raise ValueError("Historial inválido")
+    except (requests.exceptions.RequestException, AttributeError, TypeError, ValueError):
         current_app.logger.exception("No fue posible cargar el historial")
-        flash("No pudimos cargar tus entradas. Intentá nuevamente.", "error")
+        compras = []
+        error = "No pudimos cargar tus entradas. Intentá nuevamente."
 
-    return render_template("cliente/mis_entradas.html", compras=entradas_data)
+    cache = {}
+    for compra in compras:
+        try:
+            funcion = _contexto_compra(compra, cache) or {}
+            fecha_compra = datetime.fromisoformat(compra["fecha_hora"])
+            entradas = compra.get("entradas") or []
+            entradas_data.append({
+                "id": compra["id"],
+                "funcion_id": compra["funcion_id"],
+                "pelicula": funcion.get("pelicula") or f"Función #{compra['funcion_id']}",
+                "poster_url": funcion.get("poster_url"),
+                "fecha": funcion.get("fecha"),
+                "hora": funcion.get("hora"),
+                "sucursal": funcion.get("sucursal"),
+                "sala": funcion.get("sala"),
+                "fecha_compra": fecha_compra.strftime("%d/%m/%Y"),
+                "monto": f"{int(compra['total']):,}".replace(",", "."),
+                "estado": compra["estado"],
+                "cantidad": len(entradas),
+                "butacas": [f"{e['butaca']['fila']}{e['butaca']['numero']}" for e in entradas
+                            if e.get("butaca")],
+            })
+        except (AttributeError, KeyError, TypeError, ValueError):
+            current_app.logger.exception("Una compra tiene datos incompletos")
+            error = "Algunas compras no pudieron mostrar todos sus datos."
+
+    return render_template("cliente/mis_entradas.html", compras=entradas_data, error=error)
 
 
 @cliente_bp.get("/entradas/<int:entrada_id>")
