@@ -311,9 +311,7 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
 .candy-products-heading h2 {font-size:36px}
 .candy-list {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(22px,2.6vw,36px) clamp(14px,2vw,24px);border:0}
 .candy-card {min-width:0;padding:0 0 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
-.candy-product-art {aspect-ratio:3/4;background-color:#1b1814;background-image:url('../Imagenes/candy-menu.webp');background-repeat:no-repeat;background-size:400% 200%;overflow:hidden}
-.candy-photo--noir {background-position:0 0}.candy-photo--duo {background-position:33.3333% 0}.candy-photo--popcorn {background-position:66.6667% 0}.candy-photo--cola {background-position:100% 0}
-.candy-photo--nachos {background-position:0 100%}.candy-photo--chocolate {background-position:33.3333% 100%}.candy-photo--coffee {background-position:66.6667% 100%}.candy-photo--icecream {background-position:100% 100%}
+.candy-product-art {aspect-ratio:3/4;background-color:#1b1814;overflow:hidden}
 .candy-photo--fallback {background-image:radial-gradient(ellipse at 35% 40%,#544330,#191612 75%);display:grid;place-items:center;padding:18px;text-align:center;font:26px var(--display);color:var(--gold)}
 .candy-card-content {display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:1;padding-top:12px}
 .candy-card-heading {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -432,3 +430,94 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
   .candy-basket .candy-primary-action,.candy-basket .candy-secondary-action{flex:1;text-align:center;padding:9px;font-size:12px;justify-content:center}
 }
 @media(max-width:380px){.candy-list{gap:18px 10px}.candy-card-heading h3{font-size:19px}.candy-card-actions{flex-direction:column;align-items:stretch}.candy-quantity{justify-content:space-between}}
+
+/* Finishing details: authentic photographic menu, useful programme links and
+   compact individual entry stubs that remain readable on paper. */
+.visit-links{margin-top:clamp(28px,5vw,74px)}
+.visit-links>h2{font-size:clamp(29px,3.2vw,48px);margin-bottom:20px}
+.visit-link-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.visit-link-grid>a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:22px 24px;border-right:1px solid var(--line);transition:background .2s,color .2s}
+.visit-link-grid>a:first-child{padding-left:0}
+.visit-link-grid>a:last-child{border-right:0;padding-right:0}
+.visit-link-grid>a:hover{background:#1a1815;color:var(--gold)}
+.visit-link-grid strong{display:block;font:25px/1.15 var(--display);font-weight:400}
+.visit-link-grid a div span{font-size:12px;color:var(--muted);display:block;margin-top:5px}
+.visit-link-grid a>span{font-size:21px;color:var(--gold)}
+.candy-product-art{aspect-ratio:4/3;background:#24211d}
+.candy-product-art>img{width:100%;height:100%;object-fit:cover;filter:saturate(.88);transition:transform .4s var(--ease),filter .4s}
+.candy-card:hover .candy-product-art>img{transform:scale(1.035);filter:saturate(1)}
+.candy-photo--fallback{background:radial-gradient(ellipse at 35% 40%,#544330,#191612 75%)}
+.candy-products-heading>p{text-align:right;max-width:300px;font-size:12px}
+.candy-heading{margin-bottom:34px}
+.room-orbit:not([hidden]){display:flex;align-items:center;border-radius:3px;background:#10100fe8;box-shadow:0 2px 12px #0006}
+.room-orbit button{width:42px;height:40px;padding:0;display:grid;place-items:center}
+.room-orbit button+button{border-left:1px solid #594a38}
+.auditorium-scene canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.confirmation-page{padding-top:clamp(35px,4vw,62px)}
+.confirmation-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding-bottom:25px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.confirmation-heading h1{font-size:clamp(38px,4.8vw,67px);line-height:1.04;margin:10px 0 13px}
+.confirmation-heading h1 em{white-space:normal}
+.confirmation-heading p:not(.eyebrow){font-size:14px;color:var(--muted)}
+.confirmation-seal{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:12px;white-space:nowrap;padding-top:10px}
+.confirmation-check{display:grid;place-items:center;width:30px;height:30px;border:1px solid #9d896a;border-radius:50%;background:#30291e;color:var(--gold);font-size:19px}
+.confirmation-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:clamp(24px,4vw,60px);align-items:start}
+.confirmation-film{display:flex;align-items:center;gap:20px;padding:0 0 23px;border-bottom:1px solid var(--line);margin-bottom:23px}
+.confirmation-film>img{flex:none;width:79px;height:auto;aspect-ratio:2/3;object-fit:cover}
+.confirmation-film h2{font-size:clamp(28px,3.5vw,45px);margin:5px 0 6px}
+.confirmation-film p:not(.eyebrow){color:var(--muted);font-size:13px}
+.issued-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.issued-heading h2{font-size:clamp(30px,3vw,41px)}
+.issued-heading h2 span{font:13px var(--body);color:var(--muted);margin-left:7px;vertical-align:middle}
+.issued-heading button{font-size:12px}
+.digital-ticket-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.digital-ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;min-height:164px;overflow:hidden;background:#23201b;border:1px solid #514739;border-radius:7px}
+.digital-ticket-info{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:15px 14px 13px;min-width:0}
+.ticket-wordmark{font:24px/.9 var(--display);color:var(--cream);letter-spacing:-.05em;white-space:nowrap}
+.ticket-wordmark small{font:700 7px var(--body);color:var(--gold);letter-spacing:.18em}
+.digital-ticket-label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.digital-seat{font:47px/.95 var(--display);color:var(--gold);font-weight:400;display:block}
+.digital-ticket-status{font-size:11px;color:#cfc2ad}
+.digital-ticket-stub{position:relative;background:#ebe2d1;color:#332d25;border-left:1px dashed #80735e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px;max-width:150px;text-align:center}
+.digital-ticket-stub::before,.digital-ticket-stub::after{content:'';position:absolute;width:15px;height:15px;background:var(--ink);border-radius:50%;left:-8px}
+.digital-ticket-stub::before{top:-8px}.digital-ticket-stub::after{bottom:-8px}
+.digital-qr{background:#fff;width:117px;height:117px;max-width:100%;aspect-ratio:1;object-fit:contain}
+.digital-ticket-stub>span{font-size:9px;line-height:1.3}
+.digital-ticket-stub .digital-ticket-inactive{font-size:11px;max-width:105px}
+.digital-film{display:block;color:var(--cream);font-size:12px;line-height:1.3;overflow-wrap:anywhere}.digital-film small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.print-film{display:none}
+.confirmation-receipt{border:1px solid var(--line);border-top:2px solid var(--gold);background:#1b1916;padding:24px}
+.receipt-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:19px}
+.receipt-heading h2{font-size:28px}.receipt-heading>span{color:var(--muted);font-size:12px}
+.receipt-totals>div{display:flex;align-items:center;justify-content:space-between;gap:13px;padding:9px 0;font-size:13px}
+.receipt-totals dt{color:var(--muted)}.receipt-totals dd{color:var(--cream);white-space:nowrap}
+.receipt-totals .receipt-total{border-top:1px dashed #635644;margin-top:14px;padding-top:23px}
+.receipt-total dd{font:36px/1 var(--display);color:var(--gold)}
+.receipt-actions{display:grid;gap:10px;margin-top:22px}
+.receipt-actions .text-link{justify-content:center;padding:7px 0}
+@media(max-width:1100px){.digital-ticket-list{grid-template-columns:1fr}.digital-ticket{min-height:150px}.digital-ticket-info{padding:15px 19px}.digital-ticket-stub{padding:10px 13px}}
+@media(max-width:760px){
+  .visit-link-grid{grid-template-columns:1fr}.visit-link-grid>a,.visit-link-grid>a:first-child,.visit-link-grid>a:last-child{padding:17px 0;border-right:0;border-bottom:1px solid var(--line)}.visit-link-grid>a:last-child{border-bottom:0}
+  .visit-links>h2{margin-bottom:13px}.visit-link-grid strong{font-size:23px}
+  .candy-products-heading>p{max-width:155px}
+  .confirmation-heading{flex-direction:column-reverse;gap:12px;margin-bottom:20px}.confirmation-heading h1{font-size:43px}
+  .confirmation-seal{padding:0}.confirmation-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+  .confirmation-film{gap:15px}.confirmation-film>img{width:66px}
+  .digital-ticket-list{grid-template-columns:minmax(0,1fr);gap:11px}.digital-seat{font-size:45px}.confirmation-receipt{padding:20px}
+  .room-orbit button{width:37px;height:36px}
+}
+@media print {
+  @page{margin:12mm}
+  body.studio{background:#fff;color:#161411;font:12pt Arial,sans-serif;display:block}
+  .studio-header,.studio-footer,.confirmation-receipt,.confirmation-seal,.issued-heading button,.skip-link{display:none!important}
+  .confirmation-page{max-width:none;padding:0}
+  .confirmation-heading{border-color:#aaa;margin:0 0 12px;padding:0 0 10px}
+  .confirmation-heading h1{font-size:24pt;margin:4px 0;color:#171411}.confirmation-heading h1 em,.confirmation-heading p,.confirmation-heading p:not(.eyebrow){color:#333}
+  .confirmation-layout{display:block}.confirmation-film{border-color:#aaa;margin-bottom:12px;padding-bottom:10px}
+  .confirmation-film>img{display:none}.confirmation-film h2{font-size:22pt}.confirmation-film p:not(.eyebrow),.eyebrow{color:#333}
+  .issued-heading h2{font-size:19pt}.digital-ticket-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .digital-ticket{break-inside:avoid;page-break-inside:avoid;background:white;border:1px solid #777;color:#111}
+  .ticket-wordmark,.ticket-wordmark small,.digital-seat,.digital-ticket-label,.digital-ticket-status{color:#171411}
+  .digital-ticket-stub{background:#fff;color:#111;max-width:130px;border-color:#777}
+  .digital-ticket-stub::before,.digital-ticket-stub::after{display:none}
+  .digital-ticket-info{gap:6px;padding:10px}.digital-seat{font-size:35pt}.digital-qr{width:112px;height:112px}
+  .digital-film,.digital-film small{color:#333;font-size:8pt}.print-film{display:inline;font-size:8pt;color:#333;line-height:1.25}
+}
