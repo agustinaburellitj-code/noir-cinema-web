@@ -334,30 +334,85 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
 .candy-basket-total {display:flex;flex-direction:column;margin-right:auto;color:var(--muted);font-size:12px}
 .candy-basket-total strong {color:var(--gold);font:32px/1.15 var(--display)}
 .candy-basket .candy-primary-action span {font-size:18px}
-/* The real seat controls back both a keyboard-accessible plan and a perspective room. */
-.immersive-booking {grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:clamp(20px,3vw,48px)}
-.immersive-booking .seat-auditorium {padding-top:13px}
-.auditorium-switch {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
-.auditorium-modes {display:flex;gap:0;border-bottom:1px solid var(--line)}
-.auditorium-modes button {padding:9px 16px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent}
-.auditorium-modes button[aria-pressed=true] {border-bottom-color:var(--gold);color:var(--gold)}
-.room-preview-btn {color:var(--gold);font-size:12px;display:flex;align-items:center;gap:12px;padding:8px 0}
-.auditorium-scene {position:relative;overflow:hidden;background:#090909;isolation:isolate;min-height:0}
-.auditorium-scene canvas {display:block;width:100%;height:clamp(360px,42vw,620px);touch-action:pan-y;cursor:grab}
+/* NOIR Screening Room — a single integrated cinema preview and native seat map. */
+.cinema-booking {padding-top:20px;--seat-border:#6d6558}
+.cinema-booking-nav {display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:14px}
+.cinema-booking-nav .studio-steps {margin:0;flex:1;max-width:570px}
+.cinema-booking-nav .back-link {margin:0;white-space:nowrap}
+.cinema-booking .booking-title {display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 21px}
+.cinema-booking .booking-title h1 {font-size:clamp(43px,5.4vw,79px);margin:0;line-height:.98}
+.cinema-booking .booking-title p {font-size:13px;max-width:350px;text-align:right}
+.immersive-booking {grid-template-columns:minmax(0,1fr) minmax(310px,370px);gap:0;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.immersive-booking .seat-auditorium {border:0;padding:0;min-width:0;display:flex;flex-direction:column;justify-content:stretch}
+.auditorium-scene {position:relative;overflow:hidden;background:#07080a;isolation:isolate;min-height:480px;flex:1;display:grid}
+.auditorium-scene canvas {display:block;width:100%;height:100%;min-height:480px;max-height:730px;position:absolute;inset:0;touch-action:pan-y;cursor:grab}
 .auditorium-scene canvas:active {cursor:grabbing}
-.room-caption {position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;gap:1px;padding:36px 18px 14px;pointer-events:none;background:linear-gradient(transparent,#080807e8);font-size:12px;color:var(--cream)}
-.room-caption span+span {font-size:10px;color:var(--muted)}
-.room-orbit {position:absolute;top:12px;right:12px;display:flex;gap:3px;background:#10100fcb;border:1px solid #453a2b}
-.room-orbit button {padding:7px 11px;color:var(--gold);font-size:17px}
+.room-fallback {position:absolute;inset:0;background:#100e0b}
+.room-fallback img {width:100%;height:100%;object-fit:cover;object-position:70% center;opacity:.76}
+.room-overlay {display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;position:absolute;z-index:2;inset:0 0 auto;padding:21px 23px 50px;background:linear-gradient(#060608d9,transparent);pointer-events:none}
+.room-identity span {font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.room-identity h2 {font:clamp(22px,2.5vw,36px)/1 var(--display);color:var(--cream);margin:6px 0;text-shadow:0 1px 5px #000}
+.room-overlay .auditorium-switch {display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin:0;pointer-events:auto;flex-shrink:0}
+.auditorium-modes {display:flex;gap:0;background:#131211df;border:1px solid #51473b;padding:3px;border-radius:3px}
+.auditorium-modes button {padding:8px 11px;font-size:11px;color:#d5cbc0;border:1px solid transparent}
+.auditorium-modes button[aria-pressed=true] {background:#d9bd94;color:#171411;border-color:#d9bd94}
+.room-play {font-size:11px;color:#e0c7a2;background:#101010b8;border:1px solid #66553b;padding:6px 10px}
+.room-play:hover {background:#30251b}
+.room-caption {position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:end;gap:12px;padding:60px 24px 18px;pointer-events:none;background:linear-gradient(transparent,#08080ae8);font-size:12px;color:var(--cream)}
+.room-caption strong {display:block;font:27px/1.08 var(--display);color:#f1e7da;font-weight:400;margin-bottom:3px;text-shadow:0 2px 6px #000}
+.room-caption [data-room-hint] {font-size:11px;color:#c8bfb2}
+.room-projection-note {font-size:10px;color:#c2b5a4;white-space:nowrap}
+.room-orbit {position:absolute;bottom:91px;right:19px;display:flex;gap:2px;background:#10100fc9;border:1px solid #594a38;z-index:2}
+.room-orbit button {padding:8px 12px;color:var(--gold);font-size:16px}
 .room-orbit button:hover {background:#423629}
-.immersive-booking .studio-legend {margin-top:14px}
-.immersive-booking .studio-legend i {background:#8d7155;border-color:#b29674}
+.room-disclaimer {font-size:10px;line-height:1.5;color:var(--muted);margin:0;background:#131210;padding:9px 14px;border-top:1px solid #24211c}
+.immersive-booking .room-booking-panel {min-width:0;background:#181715;border:0;border-left:1px solid #423a31;position:relative;top:auto;padding:22px 21px 18px}
+.room-film-info {display:flex;align-items:flex-end;justify-content:space-between;gap:14px;border-bottom:1px solid #40362b;padding-bottom:15px}
+.room-film-info h2 {font:clamp(23px,2.3vw,33px)/1.08 var(--display);margin:5px 0 0;color:var(--cream)}
+.room-film-info p {font-size:11px;color:var(--muted);line-height:1.45}
+.room-showtime {text-align:right;flex-shrink:0;display:flex;flex-direction:column;gap:4px}
+.room-showtime strong {color:var(--gold);font-size:15px}
+.room-plan-section {padding-top:19px}
+.room-plan-heading {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.room-plan-heading h3 {font-size:13px;font-weight:700}
+.room-plan-heading span {font-size:10px;color:var(--muted);white-space:nowrap}
+.room-jump {display:none}
+.room-plan-section .studio-screen {margin:20px auto 11px;width:80%;font-size:8px;letter-spacing:.16em}
+.room-plan-section .studio-screen span {height:18px;border-top:2px solid var(--gold);box-shadow:0 -7px 16px -7px #d9bd9490}
+.room-plan-section .chair-map {align-items:start;padding:8px 2px 12px;gap:6px;max-height:340px;overflow:auto;scrollbar-color:#60513e #211e1a}
+.room-plan-section .chair-row {margin-inline:auto;gap:7px}
+.room-plan-section .chairs {gap:3px}
+.room-plan-section .row-letter {font-size:10px;color:#b6aa98;flex-shrink:0}
+.room-plan-section .studio-seat {--chair:clamp(17px,calc((290px - 34px - var(--seat-columns) * 3px) / var(--seat-columns)),29px);width:var(--chair);height:calc(var(--chair) + 1px);font-size:10px;background:#4a3a2c;border:1px solid #a28b6d;border-bottom:3px solid #9a805b;color:#f1e1c9;border-radius:5px 5px 3px 3px}
+.room-plan-section .room-aisle {margin-left:9px}
+.room-plan-section .seat-input:checked+.studio-seat {background:var(--gold);border-color:#f1d4a7;color:#17120e}
+.room-plan-section .seat-input:disabled+.studio-seat {background:#202026;border-color:#4e4c51;color:#7e7977}
+.room-plan-section .studio-seat:hover {border-color:#e5c89d;background:#785b43}
+.room-plan-section .seat-input:focus-visible+.studio-seat {outline:2px solid var(--gold);outline-offset:2px;z-index:1}
+.immersive-booking .studio-legend {justify-content:center;gap:12px;margin:6px 0 13px;font-size:10px}
+.immersive-booking .studio-legend i {background:#4a3a2c;border-color:#a28b6d;width:12px;height:11px}
 .immersive-booking .studio-legend .legend-selected {background:var(--gold);border-color:var(--gold)}
-.immersive-booking .studio-legend .legend-unavailable {background:#242424;border-color:#47423d}
-.immersive-booking .order-ticket {position:sticky;top:16px}
-.immersive-booking .studio-seat {background:#73573e;border-color:#a58b6a}
-.immersive-booking .seat-input:checked+.studio-seat {background:var(--gold);border-color:var(--gold)}
-.immersive-booking .seat-input:disabled+.studio-seat {background:#222;border-color:#45403b}
+.immersive-booking .studio-legend .legend-unavailable {background:#202026;border-color:#4e4c51}
+.room-booking-panel .ticket-selection {border-top:1px solid #40362b;padding-top:15px}
+.room-booking-panel .ticket-selection>strong {color:var(--gold);margin:2px 0 10px;font-size:16px;overflow-wrap:anywhere}
+.room-booking-panel .ticket-facts>div {padding:4px 0;font-size:12px}
+.room-booking-panel .ticket-total {margin-top:12px;align-items:center}
+.room-booking-panel .ticket-total strong {font-size:33px}
+.room-booking-panel .seat-submit {margin-top:13px;min-height:47px}
+.room-hold-note {font-size:10px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.4}
+@media(max-width:1050px){.immersive-booking{grid-template-columns:minmax(0,1fr) minmax(295px,320px)}.immersive-booking .room-booking-panel{padding:18px 15px}.room-overlay{padding:15px 15px 42px}.room-identity h2{font-size:24px}.room-overlay .auditorium-switch{gap:7px}.auditorium-modes button{padding:7px 8px;font-size:10px}}
+@media(max-width:760px){
+ .cinema-booking-nav{flex-direction:column;align-items:stretch;gap:13px}.cinema-booking-nav .studio-steps{max-width:none}.cinema-booking .booking-title{display:block}.cinema-booking .booking-title p{text-align:left;margin-top:8px}
+ .immersive-booking{grid-template-columns:minmax(0,1fr);gap:0}
+ .auditorium-scene{min-height:clamp(345px,83vw,500px)}
+ .auditorium-scene canvas{min-height:clamp(345px,83vw,500px)}
+ .room-overlay{padding:12px 11px 34px}.room-identity h2{font-size:20px}.room-identity span{font-size:9px}.room-caption{padding:40px 14px 13px}.room-caption strong{font-size:22px}.room-caption [data-room-hint]{font-size:10px}.room-projection-note{display:none}.room-orbit{bottom:75px;right:12px}
+ .immersive-booking .room-booking-panel{border-left:0;border-top:1px solid #423a31;padding:20px 18px}
+ .room-plan-section .studio-seat{--chair:clamp(19px,calc((100vw - 100px - var(--seat-columns)*3px) / var(--seat-columns)),32px)}
+ .room-plan-section .chair-map{max-height:400px}
+ .room-jump:not([hidden]){display:flex;width:100%;justify-content:space-between;color:var(--gold);border:1px solid #69583e;padding:8px 11px;margin:8px 0;font-size:12px}
+}
+@media(max-width:410px){.room-overlay{flex-wrap:wrap;gap:5px}.room-overlay .auditorium-switch{flex-direction:row;align-items:center}.room-play{padding:6px;font-size:9px}.room-identity h2{margin:3px 0}.room-orbit button{padding:6px 9px}}
 .program-caption {display:grid;gap:8px;padding-bottom:14px}
 .program-caption h3 {font:clamp(22px,2.1vw,30px)/1.15 var(--display);font-weight:400}
 .program-action {width:100%;justify-content:space-between;padding-top:8px;border-top:1px solid #37332d}
@@ -375,8 +430,5 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2{font-family:var(--display);font-weight:400;line-
   .candy-basket{padding:12px;gap:8px}
   .candy-basket-total{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:space-between}
   .candy-basket .candy-primary-action,.candy-basket .candy-secondary-action{flex:1;text-align:center;padding:9px;font-size:12px;justify-content:center}
-  .immersive-booking{grid-template-columns:minmax(0,1fr);gap:26px}
-  .immersive-booking .order-ticket{position:relative;top:auto}
-  .auditorium-scene canvas{height:clamp(340px,100vw,500px)}
 }
 @media(max-width:380px){.candy-list{gap:18px 10px}.candy-card-heading h3{font-size:19px}.candy-card-actions{flex-direction:column;align-items:stretch}.candy-quantity{justify-content:space-between}}
