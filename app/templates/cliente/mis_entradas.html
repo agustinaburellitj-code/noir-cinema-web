@@ -1,32 +1,29 @@
 {% extends "studio/base.html" %}
-{% block page_class %}studio-info wrap{% endblock %}
+{% block page_class %}studio-info wrap ticket-history{% endblock %}
 {% block title %}Mis entradas | NOIR Cinema{% endblock %}
-
 {% block content %}
-
-<section class="compras-container">
-    <h1>Mis entradas</h1>
-    {% with mensajes = get_flashed_messages() %}{% if mensajes %}<p class="notice" role="alert">{{ mensajes[0] }}</p>{% endif %}{% endwith %}
-
-    <div class="compras-lista">
-        {% for compra in compras %}
-        <article class="compra-card">
-            <div class="compra-info">
-                <h2 class="compra-pelicula">{{ compra.pelicula }}</h2>
-                <p class="compra-fecha">Fecha: {{ compra.fecha }}</p>
-                <p class="compra-monto">Monto total: ${{ compra.monto }}</p>
-                <span class="compra-estado estado-{{ compra.estado | lower }}">{{ compra.estado | replace('Pendiente_pago', 'Pendiente de pago') }}</span>
-            </div>
-            <div class="compra-acciones">
-
-                <a href="{{ url_for('cliente.confirmacion_compra', compra_id=compra.id) }}" class="btn-ver-ticket">
-                    Ver Ticket / QR
-                </a>
-            </div>
-        </article>
-        {% else %}
-        <p>Todavía no tenés compras registradas.</p>
-        {% endfor %}
-    </div>
+<header class="history-heading">
+    <div><h1>Mis <em>entradas.</em></h1><p>Consultá tus compras y accedé a los QR de ingreso.</p></div>
+    <a class="studio-btn studio-btn--outline" href="{{ url_for('cliente.cartelera') }}">Ver cartelera <span aria-hidden="true">↗</span></a>
+</header>
+{% for categoria,mensaje in get_flashed_messages(with_categories=true) %}<p class="notice" role="{{ 'alert' if categoria == 'error' else 'status' }}">{{ mensaje }}</p>{% endfor %}
+{% if error %}<div class="history-notice" role="alert"><span>{{ error }}</span><a href="{{ url_for('cliente.mis_entradas') }}">Reintentar →</a></div>{% endif %}
+{% if compras %}
+<section class="history-list" aria-label="Historial de compras">
+    {% for compra in compras %}
+    <article class="history-entry">
+        <div class="history-poster">{% if compra.poster_url %}<img src="{{ compra.poster_url|noir_poster }}" alt="" loading="lazy" width="91" height="136">{% else %}<span>NOIR</span>{% endif %}</div>
+        <div class="history-film">
+            <div class="history-meta"><span>Compra #{{ compra.id }}</span><span class="history-status status-{{ compra.estado }}">{{ compra.estado|replace('_',' ')|capitalize }}</span></div>
+            <h2>{{ compra.pelicula }}</h2>
+            <p>{% if compra.fecha %}{{ compra.fecha }}{% if compra.hora %} · {{ compra.hora }} h{% endif %}{% else %}Comprada el {{ compra.fecha_compra }}{% endif %}{% if compra.sucursal %} · {{ compra.sucursal }}{% endif %}{% if compra.sala %} · {{ compra.sala }}{% endif %}</p>
+            {% if compra.butacas %}<p class="history-seats">{{ compra.cantidad }} {{ 'entrada' if compra.cantidad == 1 else 'entradas' }} · {{ compra.butacas|join(', ') }}</p>{% endif %}
+        </div>
+        <div class="history-action"><strong>${{ compra.monto }}</strong><a class="studio-btn {{ 'studio-btn--primary' if compra.estado == 'confirmada' else 'studio-btn--outline' }}" href="{{ url_for('cliente.confirmacion_compra', compra_id=compra.id) }}">{{ 'Ver entradas' if compra.estado == 'confirmada' else 'Ver compra' }} <span aria-hidden="true">→</span></a></div>
+    </article>
+    {% endfor %}
 </section>
+{% elif not error %}
+<div class="history-empty"><h2>Tu próxima función te espera.</h2><p>Todavía no tenés compras registradas.</p><a class="studio-btn studio-btn--primary" href="{{ url_for('cliente.cartelera') }}">Explorar cartelera <span aria-hidden="true">→</span></a></div>
+{% endif %}
 {% endblock %}

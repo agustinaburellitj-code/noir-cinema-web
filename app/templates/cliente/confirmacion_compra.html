@@ -32,11 +32,18 @@
             {% for entrada in compra.entradas %}
             {% set qr = qr_entradas.get(entrada.id) %}
             <li class="digital-ticket">
-                <div class="digital-ticket-info">
+                <div class="ticket-artwork">
+                    {% if funcion and funcion.poster_url %}<img src="{{ funcion.poster_url|noir_poster }}" alt="" loading="lazy" width="96" height="144">{% endif %}
                     <span class="ticket-wordmark">NOIR <small>CINEMA</small></span>
-                    <div><span class="digital-ticket-label">Butaca</span><strong class="digital-seat">{{ entrada.butaca.fila }}{{ entrada.butaca.numero }}</strong></div>
-                    {% if funcion %}<span class="digital-film">{{ funcion.pelicula }}<small>{{ funcion.fecha }} · {{ funcion.hora }} h <span class="print-film">· {{ funcion.sucursal }} · {{ funcion.sala }}</span></small></span>{% endif %}
-                    <span class="digital-ticket-status">{% if qr %}Entrada válida{% else %}{{ entrada.estado|replace('_',' ')|capitalize }}{% endif %}</span>
+                </div>
+                <div class="digital-ticket-info">
+                    <div class="pass-top"><span>ENTRADA · #{{ compra.id }}-{{ entrada.id }}</span><span class="digital-ticket-status">{% if qr %}Emitida{% else %}{{ entrada.estado|replace('_',' ')|capitalize }}{% endif %}</span></div>
+                    <strong class="digital-film">{{ funcion.pelicula if funcion else 'Función #' ~ compra.funcion_id }}</strong>
+                    {% if funcion %}<span class="pass-location">{{ funcion.sucursal or 'NOIR Cinema' }}{% if funcion.sala %} · {{ funcion.sala }}{% endif %}</span>{% endif %}
+                    <div class="pass-facts">
+                        <div><span class="digital-ticket-label">Butaca</span><strong class="digital-seat">{{ entrada.butaca.fila }}{{ entrada.butaca.numero }}</strong></div>
+                        {% if funcion and funcion.fecha %}<div><span class="digital-ticket-label">Fecha</span><strong>{{ funcion.fecha }}</strong></div><div><span class="digital-ticket-label">Hora</span><strong>{{ funcion.hora }} h</strong></div>{% endif %}
+                    </div>
                 </div>
                 <div class="digital-ticket-stub">
                     {% if qr %}
