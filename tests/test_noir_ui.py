@@ -109,7 +109,7 @@ def test_catalog_integrates_screen_transport_and_programme():
     assert html.count('data-catalog-search') == 1
     assert 'class="catalog-heading"' in html
     assert 'class="program-action"' in html
-    assert 'studio.css?v=7' in html
+    assert 'studio.css?v=8' in html
     assert 'catalog_experience.js?v=4' in html
 
 
@@ -194,3 +194,63 @@ def test_confirmed_purchase_has_individual_qrs_and_correct_amounts():
             session['access_token'] = 'test-token'
         cancelled = client.get('/compras/270/confirmacion').get_data(as_text=True)
     assert 'Compra cancelada' in cancelled and 'data:image/svg+xml;base64,' not in cancelled
+
+
+def test_history_uses_persisted_showtime_without_public_catalog_lookup():
+    from tests.preview_noir import res
+    from unittest.mock import Mock
+    purchase = dict(id=90, estado='confirmada', funcion_id=100, total=13000,
+                    fecha_hora='2026-12-01T10:00:00-03:00',
+                    funcion=dict(pelicula='Película histórica', fecha_hora='2026-12-01T19:00:00-03:00',
+                                 sala='Sala 1', sucursal='NOIR Cinema Centro',
+                                 poster_url='/static/Imagenes/poster-horizonte-final.webp'),
+                    entradas=[dict(butaca=dict(fila='A', numero=3))])
+    mock = Mock(return_value=res({'compras':[purchase]}))
+    with patch('app.routes.cliente.api_get', mock), app.test_client() as client:
+        with client.session_transaction() as session:
+            session['access_token'] = 'test-token'
+        response = client.get('/mis-entradas')
+    assert response.status_code == 200 and response.headers['Cache-Control'] == 'no-store'
+    text = response.get_data(as_text=True)
+    assert 'Película histórica' in text and '19:00 h' in text and 'A3' in text
+    assert 'No pudimos cargar tus entradas' not in text
+    mock.assert_called_once_with('/compras', headers={'Authorization':'Bearer test-token','Content-Type':'application/json'})
+
+
+def test_old_api_missing_public_showtime_does_not_hide_other_purchases():
+    import requests
+    from tests.preview_noir import res
+    purchases = [dict(id=i, estado='confirmada', funcion_id=f, total=6500, fecha_hora='2026-12-01T10:00:00-03:00', entradas=[]) for i,f in [(3,99),(4,11)]]
+    def mock(path, **kwargs):
+        if path == '/compras':
+            return res({'compras':purchases})
+        if path == '/funciones/99':
+            raise requests.HTTPError('Not on sale')
+        return api_get(path, **kwargs)
+    with patch('app.routes.cliente.api_get', side_effect=mock), app.test_client() as client:
+        with client.session_transaction() as session:
+            session['access_token'] = 'test-token'
+        text = client.get('/mis-entradas').get_data(as_text=True)
+    assert 'Función #99' in text and 'Horizonte final' in text
+    assert '/compras/3/confirmacion' in text and '/compras/4/confirmacion' in text
+
+
+def test_admin_shell_has_own_design_and_retains_permissions():
+    from tests.preview_noir import res
+    mock = lambda path, **kwargs: res({'peliculas':[], 'categorias':[], 'funciones':[], 'salas':[], 'servicios':[]})
+    urls = ['/admin/peliculas','/admin/funciones','/admin/salas','/admin/servicios','/admin/estadisticas','/admin/entradas/validar']
+    with patch('app.routes.admin.api_get', side_effect=mock), app.test_client() as client:
+        assert client.get(urls[0]).status_code == 302
+        with client.session_transaction() as session:
+            session['access_token'] = 'test-token'
+            session['usuario'] = {'nombre':'Demo','rol':'cliente'}
+        assert client.get(urls[0]).status_code == 302
+        with client.session_transaction() as session:
+            session['usuario']['rol'] = 'administrador'
+            session.modified = True
+        for url in urls:
+            response=client.get(url)
+            assert response.status_code == 200, url
+            text=response.get_data(as_text=True)
+            assert 'admin_studio.css' in text and 'aria-current="page"' in text
+            assert 'admin-sidebar' in text and 'noir.css' not in text
