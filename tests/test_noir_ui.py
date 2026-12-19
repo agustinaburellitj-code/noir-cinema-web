@@ -109,5 +109,22 @@ def test_catalog_integrates_screen_transport_and_programme():
     assert html.count('data-catalog-search') == 1
     assert 'class="catalog-heading"' in html
     assert 'class="program-action"' in html
-    assert 'studio.css?v=4' in html
+    assert 'studio.css?v=5' in html
     assert 'catalog_experience.js?v=4' in html
+
+
+def test_room_keeps_native_seats_and_adds_perspective_controls():
+    with patch('app.routes.cliente.api_get', side_effect=api_get):
+        html = app.test_client().get('/funciones/11/butacas').get_data(as_text=True)
+    assert 'data-room-canvas' in html
+    assert 'data-room-plan' in html
+    assert 'data-room-mode="3d"' in html
+    assert 'data-room-mode="plan"' in html
+    assert 'data-room-preview disabled' in html
+    assert 'data-seat-row="A"' in html
+    assert 'auditorium.js?v=1' in html
+    assert html.count('name="butaca_ids"') == 48
+
+
+def test_candy_photography_asset_is_local():
+    assert app.test_client().get('/static/Imagenes/candy-menu.webp').status_code == 200
