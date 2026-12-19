@@ -32,3 +32,17 @@ mocked; live checkout requires running the API and the database.
 python -m pytest tests/test_noir_ui.py tests/test_servicios.py tests/test_pago_simulado.py
 node --test tests/test_seat_selection.js tests/test_catalog_experience.js
 ```
+
+## Sala de proyección interactiva
+
+La compra utiliza Three.js r170 (licencia MIT, incluida en `app/static/js/vendor/THREE-LICENSE.txt`) con WebGL2. La geometría deriva de las filas y los IDs de butacas que Flask renderiza. Los asientos tienen tapizado, apoyabrazos y portavasos modelados por partes; `InstancedMesh` reutiliza geometrías y reduce llamadas de dibujo. Luces, sombras, materiales PBR y una textura de vídeo local recrean una sala en perspectiva.
+
+El plano nativo de butacas permanece siempre visible, permite navegación por teclado y es la única fuente de selección. Marcar un asiento mueve la cámara a una posición orientativa a la altura de los ojos; el total y la disponibilidad siguen controlados por `seat_selection.js` y la API. No se añaden endpoints ni se sustituye la retención de cinco minutos. Si WebGL no está disponible, sigue funcionando el formulario de compra.
+
+Los cinco clips WebM son bucles ilustrativos y silenciosos generados a partir de los fondos originales de NOIR, no trailers comerciales. La reproducción puede pausarse y respeta la preferencia de movimiento reducido.
+
+Pruebas: `node --test tests/test_auditorium.js tests/test_seat_selection.js` comprueba geometría, raycasting, encuadre, actualización de estados y contrato de selección.
+
+Captura del frontend en Chromium con datos de demostración y una butaca elegida mediante la propia vista 3D:
+
+![Vista virtual desde la butaca E4, plano integrado y total de entradas](noir-sala-3d.png)
