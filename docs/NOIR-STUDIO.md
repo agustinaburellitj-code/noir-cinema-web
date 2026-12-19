@@ -46,3 +46,27 @@ Pruebas: `node --test tests/test_auditorium.js tests/test_seat_selection.js` com
 Captura del frontend en Chromium con datos de demostración y una butaca elegida mediante la propia vista 3D:
 
 ![Vista virtual desde la butaca E4, plano integrado y total de entradas](noir-sala-3d.png)
+
+## Revisión de experiencia (entradas, Candy y navegación)
+
+- La vista desde una butaca admite giro lateral y vertical (arrastre, flechas del teclado, controles laterales y recentrado). El punto de observación permanece en la butaca seleccionada.
+- La confirmación presenta una entrada digital por asiento, con QR SVG generado localmente mediante qrcode a partir del token persistido de la API; no se emiten nuevos tokens, ni se muestran QR de entradas utilizadas o canceladas. La vista tiene formato de impresión / guardar PDF.
+- El catálogo de Candy utiliza fotografías de stock reales optimizadas a WebP, con fines ilustrativos (no prometen la presentación o cantidad exactas). Se retiró el banner inferior de la cartelera y se reemplazó por accesos útiles.
+
+### Créditos de fotografías
+
+Fotografías utilizadas bajo la [licencia Pexels](https://www.pexels.com/license/), recortadas para el catálogo NOIR:
+
+- Combo NOIR: [Pavel Danilyuk](https://www.pexels.com/photo/a-paper-tumbler-beside-a-red-disposable-cup-with-straw-7234380/).
+- Combo Dúo: [Pavel Danilyuk](https://www.pexels.com/photo/a-couple-holding-a-beverage-and-a-popcorn-while-sitting-on-the-black-seats-7234323/).
+- Pochoclos: [Pexels, foto 10233958](https://www.pexels.com/photo/popcorn-in-a-clear-glass-bowl-10233958/).
+- Gaseosa: [Ron Lach](https://www.pexels.com/photo/close-up-shot-of-a-soft-drink-with-ice-cubes-8879621/).
+- Nachos: [Valeria Boltneva](https://www.pexels.com/photo/tray-of-chips-with-cream-1200354/).
+- Chocolate: [Eva Bronzini](https://www.pexels.com/photo/close-up-shot-of-black-chocolate-6261691/).
+- Café: [Kamila Bairam](https://www.pexels.com/photo/black-cup-of-cappuccino-on-table-18075768/).
+- Helado: [Sarah Films](https://www.pexels.com/photo/scoop-of-ice-cream-in-metal-cup-13914948/).
+
+Capturas de Chromium con datos de demostración (los QR de ejemplo no son entradas reales):
+- [Entradas digitales](noir-entradas-digitales.png).
+- [Carta Candy](noir-candy-fotografias.png).
+- [Giro lateral desde una butaca](noir-vista-lateral.png).
