@@ -66,3 +66,11 @@ Pruebas de lógica JavaScript sin dependencias (Node.js):
 ```bash
 node --test tests/test_seat_selection.js
 ```
+
+## Demo online (GitHub Pages)
+
+[Ver NOIR Cinema](https://agustinaburellitj-code.github.io/noir-cinema-web/)
+
+GitHub Actions renderiza los templates originales de Flask automáticamente al actualizar `main`. Esta vista estática usa datos ficticios y permite explorar cartelera, películas, sala 3D, Candy, un recorrido de compra ilustrativo, entradas digitales y panel de administración. No utiliza la API, MySQL, TMDB, datos personales ni pagos; los cambios no se guardan.
+
+Para generar la misma demo localmente: `python -m tests.build_pages --output _site --base /` y `python -m http.server 8000 --directory _site`. Para usar todas las funcionalidades reales en desarrollo sigue siendo necesario levantar los dos repositorios con Docker.
