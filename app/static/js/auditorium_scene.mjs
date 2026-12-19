@@ -29,7 +29,16 @@ export function layoutSeats(rows) {
   return {seats, columns, rows:rows.length, rowSpacing, rise, gap, half, lastZ, screenZ, screenWidth, screenHeight, screenY};
 }
 
-export function cameraPose(layout, seat=null, angle=0, aspect=1.6) {
+// Look around without moving the seated eye. Yaw is positive to the right.
+function turnLook(eye, look, yaw=0, pitch=0) {
+  const origin=new THREE.Vector3(...eye);
+  const direction=new THREE.Vector3(...look).sub(origin);
+  direction.applyAxisAngle(new THREE.Vector3(0,1,0),-yaw);
+  const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
+  direction.applyAxisAngle(right,pitch);
+  return origin.add(direction).toArray();
+}
+export function cameraPose(layout, seat=null, angle=0, aspect=1.6, pitch=0) {
   const {half,lastZ,screenZ,screenY,screenWidth,screenHeight,rise,rows} = layout;
   const top = Math.max(0,(rows-1)*rise);
   if(seat) {
@@ -49,7 +58,7 @@ export function cameraPose(layout, seat=null, angle=0, aspect=1.6) {
     }
     const fov=THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2*Math.atan(needed*1.12)),47,112);
     const look=origin.clone().addScaledVector(direction,Math.max(4,Math.hypot(seat.x,seat.z-screenZ))).toArray();
-    return {eye,look,fov};
+    return {eye,look:turnLook(eye,look,angle,pitch),fov};
   }
   // Elevated view from inside the back wall. On narrow screens a broader lens
   // fits a larger portion of the auditorium without changing seat geometry.
@@ -57,7 +66,7 @@ export function cameraPose(layout, seat=null, angle=0, aspect=1.6) {
   const eye = [Math.sin(angle)*half*.62,top+2.68,lastZ+retreat];
   const look = [Math.sin(angle)*half*.13,Math.max(1.15,screenY*.58),screenZ+Math.max(1.8,lastZ*.18)];
   const fov=THREE.MathUtils.clamp(55+Math.max(0,1.45-aspect)*26+Math.abs(angle)*8,55,88);
-  return {eye,look,fov};
+  return {eye,look:turnLook(eye,look,angle*.82,pitch),fov};
 }
 
 function noiseTexture(seed=17) {

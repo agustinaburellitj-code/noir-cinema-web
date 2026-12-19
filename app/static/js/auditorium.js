@@ -28,7 +28,7 @@
   const base = document.currentScript.src;
   let renderer,room,THREE,cameraPose;
   try {
-    const {cameraPose:pose,makeAuditorium:build}=await import(new URL('auditorium_scene.mjs?v=2',base).href);
+    const {cameraPose:pose,makeAuditorium:build}=await import(new URL('auditorium_scene.mjs?v=3',base).href);
     cameraPose=pose;
     const lib=await import(new URL('vendor/three.module.min.js',base).href);
     THREE=lib;
@@ -49,12 +49,12 @@
   const raycaster=new THREE.Raycaster();
   const pointer=new THREE.Vector2();
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let selected=null, viewSeat=null, mode='3d', angle=0, hover=null, drag=null;
+  let selected=null, viewSeat=null, mode='3d', angle=0, pitch=0, hover=null, drag=null;
   let desiredPlayback=!reduce, visible=true, lost=false, activeVideoTexture=false, videoFailed=false;
   let frame=0, lastDraw=0, tween=null;
   const eye=new THREE.Vector3(), look=new THREE.Vector3();
   function poseFor(seat){
-    return cameraPose(layout,seat,angle,camera.aspect);
+    return cameraPose(layout,seat,angle,camera.aspect,pitch);
   }
   function assignPose(p){
     eye.fromArray(p.eye);look.fromArray(p.look);
@@ -97,25 +97,25 @@
     preview.disabled=!selected;
     if(jump)jump.hidden=!selected;
     modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roomMode===mode)));
-    orbit.hidden=mode==='pov';
+    orbit.hidden=false;
     if(mode==='pov'&&viewSeat){
       caption.textContent='Vista desde '+viewSeat.input.dataset.seatCode;
-      hint.textContent='Perspectiva virtual · seleccioná otra butaca en el plano';
+      hint.textContent='Arrastrá para mirar a los lados · elegí otra butaca en el plano';
     }else if(hover){
       caption.textContent='Butaca '+hover.input.dataset.seatCode;
       hint.textContent=hover.input.disabled?'No disponible':hover.input.checked?'Seleccionada':'Disponible · clic para elegir';
     }else{
       caption.textContent='Vista general de la sala';
-      hint.textContent='Elegí un asiento en el plano o en la sala';
+      hint.textContent='Arrastrá para explorar · elegí un asiento en el plano o en la sala';
     }
     updateSeatColors(hover);schedule();
   }
   function overview(){
-    mode='3d';viewSeat=null;hover=null;moveTo(null);updateUI();
+    mode='3d';viewSeat=null;hover=null;angle=0;pitch=0;moveTo(null);updateUI();
   }
   function focusSeat(seat){
     if(!seat||seat.input.disabled||!seat.input.checked)return;
-    selected=seat;mode='pov';viewSeat=seat;hover=null;moveTo(seat);updateUI();
+    selected=seat;mode='pov';viewSeat=seat;hover=null;angle=0;pitch=0;moveTo(seat);updateUI();
   }
   function onAvailability(){
     // The existing polling script clears lost choices; never keep a preview
@@ -146,41 +146,56 @@
     const nearest=raycaster.intersectObjects(seatMeshes,false)[0];
     return nearest&&nearest.instanceId!==undefined?layout.seats[nearest.instanceId]:null;
   }
-  function rotate(delta){
-    if(mode!=='3d')return;
-    angle=delta===0?0:THREE.MathUtils.clamp(angle+delta,-.82,.82);
-    hover=null;moveTo(null);updateUI();
+  function setLook(yaw,tilt,instant=false) {
+    const limit=mode==='pov'?1.72:1.02;
+    angle=THREE.MathUtils.clamp(yaw,-limit,limit);
+    pitch=THREE.MathUtils.clamp(tilt,-.38,.32);
+    hover=null;moveTo(viewSeat,instant);
+  }
+  function rotate(delta) {
+    if(delta===0){setLook(0,0);return;}
+    setLook(angle+delta,pitch);
   }
   orbit.addEventListener('click',e=>{
-    const button=e.target.closest('[data-room-turn]');if(button)rotate(Number(button.dataset.roomTurn)*.24);
+    const button=e.target.closest('[data-room-turn]');
+    if(button)rotate(Number(button.dataset.roomTurn)*.35);
+  });
+  canvas.addEventListener('keydown',e=>{
+    const actions={
+      ArrowLeft:()=>rotate(-.26), ArrowRight:()=>rotate(.26),
+      ArrowUp:()=>setLook(angle,pitch+.12), ArrowDown:()=>setLook(angle,pitch-.12),
+      Home:()=>rotate(0)
+    };
+    if(actions[e.key]){e.preventDefault();actions[e.key]();}
   });
   canvas.addEventListener('pointerdown',e=>{
-    if(mode!=='3d'||(e.pointerType==='mouse'&&e.button!==0))return;
-    drag={startX:e.clientX,startY:e.clientY,angle,moved:false};
+    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+    drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,angle,pitch,moved:false};
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
-    if(mode!=='3d')return;
-    if(drag){
-      const dx=e.clientX-drag.startX;
-      if(Math.hypot(dx,e.clientY-drag.startY)>7)drag.moved=true;
+    if(drag&&drag.id===e.pointerId){
+      const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+      if(Math.abs(dx)>5||Math.abs(dy)>7)drag.moved=true;
       if(drag.moved){
-        angle=THREE.MathUtils.clamp(drag.angle+dx/360,-.82,.82);moveTo(null,true);hover=null;
+        setLook(drag.angle-dx*.0055,drag.pitch+dy*.004,true);
+        canvas.style.cursor='grabbing';
       }
-    }else{
+    }else if(mode==='3d'){
       const seat=hit(e);if(seat!==hover){hover=seat;updateUI();}
       canvas.style.cursor=hover?(hover.input.disabled?'not-allowed':'pointer'):'grab';
-    }
+    }else canvas.style.cursor='grab';
   });
   canvas.addEventListener('pointerup',e=>{
-    if(!drag)return;
-    if(!drag.moved){
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.moved&&mode==='3d'){
       const seat=hit(e);
       if(seat&&!seat.input.disabled){seat.input.checked=!seat.input.checked;seat.input.dispatchEvent(new Event('change',{bubbles:true}));}
     }
-    drag=null;
+    drag=null;canvas.style.cursor='grab';
   });
-  canvas.addEventListener('pointercancel',()=>{drag=null;});
+  canvas.addEventListener('pointercancel',()=>{drag=null;canvas.style.cursor='grab';});
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;canvas.style.cursor='grab';});
   canvas.addEventListener('pointerleave',()=>{if(hover){hover=null;updateUI();}});
   function resize(){
     if(lost)return;
