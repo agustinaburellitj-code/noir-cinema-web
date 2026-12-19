@@ -27,15 +27,6 @@
     <p>{% if en_compra %}Completá tu función con algo rico. Este paso es opcional.{% else %}Descubrí nuestros combos, favoritos y pequeños placeres para acompañar la función.{% endif %}</p>
 </section>
 
-{% if not en_compra %}
-<section class="candy-promo noir-candy-intro"><img src="{{ url_for('static',filename='Imagenes/candy-editorial.webp') }}" alt="Pochoclos y bebida" loading="lazy">
-    <div class="candy-promo-copy">
-        <h2>El cine también se disfruta a bocados.</h2>
-        <a href="#productos-candy">Ver productos ↓</a>
-    </div>
-</section>
-{% endif %}
-
 {#
     Las categorías deberán filtrar los productos ya entregados por Flask.
     El navegador no debe consultar el backend directamente para filtrarlos.
@@ -47,7 +38,7 @@
         <div>
             <h2 id="products-title">El menú</h2>
         </div>
-        <p>{{ productos|length }} opciones disponibles</p>
+        <p>{{ productos|length }} opciones disponibles · Fotografías ilustrativas</p>
     </div>
 
     {% if error %}
@@ -71,8 +62,8 @@
         {% for producto in productos %}
         {% set foto = fotos.get(producto.nombre|lower|trim, '') %}
         <article class="candy-card" data-candy-card data-candy-price="{{ producto.precio }}">
-            <div class="candy-product-art{% if foto %} candy-photo--{{ foto }}{% else %} candy-photo--fallback{% endif %}" aria-hidden="true">
-                {% if not foto %}<span>{{ producto.nombre }}</span>{% endif %}
+            <div class="candy-product-art{% if not foto %} candy-photo--fallback{% endif %}" aria-hidden="true">
+                {% if foto %}<img src="{{ url_for('static', filename='Imagenes/candy-' ~ foto ~ '-photo.webp') }}" alt="" width="720" height="540" loading="lazy" decoding="async">{% else %}<span>{{ producto.nombre }}</span>{% endif %}
             </div>
             <div class="candy-card-content">
                 <div class="candy-card-heading">

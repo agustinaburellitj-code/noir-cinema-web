@@ -1,68 +1,72 @@
 {% extends "studio/base.html" %}
-{% from "studio/components.html" import steps with context %}
-{% block page_class %}studio-booking wrap{% endblock %}
-{% block title %}Compra confirmada | NOIR Cinema{% endblock %}
+{% block page_class %}studio-booking wrap confirmation-page{% endblock %}
+{% block title %}Tu compra | NOIR Cinema{% endblock %}
 {% block content %}
-{#
-    "compra" proviene de GET /compras/{id}. Cada código pertenece a una
-    entrada persistida por el backend. La imagen QR podrá generarse en el
-    backend a partir de ese código sin cambiar el flujo de esta pantalla.
-#}
-{{ steps(5) }}
-
-<header class="checkout-heading">
+{% set confirmada = compra.estado == 'confirmada' %}
+<header class="confirmation-heading">
     <div>
         <p class="eyebrow">Compra #{{ compra.id }}</p>
-        <h1>¡Compra confirmada!</h1>
+        <h1>{% if confirmada %}¡Todo listo! <em>Nos vemos en el cine.</em>{% elif compra.estado == 'cancelada' %}Compra cancelada.{% else %}Tu compra.{% endif %}</h1>
+        <p>{% if confirmada %}Tu compra está confirmada. Presentá el QR de cada entrada al ingresar a la sala.{% elif compra.estado == 'cancelada' %}Las entradas de esta compra ya no son válidas.{% else %}Estado: {{ compra.estado|replace('_', ' ') }}. Las entradas estarán disponibles al confirmar el pago.{% endif %}</p>
     </div>
-    <p>Las butacas ya quedaron ocupadas y tus entradas fueron emitidas.</p>
+    {% if confirmada %}<span class="confirmation-seal"><span class="confirmation-check" aria-hidden="true">✓</span> Compra confirmada</span>{% endif %}
 </header>
 
-<div class="checkout-layout">
-    <section class="checkout-details" aria-labelledby="entradas-title">
-        <h2 id="entradas-title">Tus entradas</h2>
-        <ul class="purchase-confirmation-list">
+<div class="confirmation-layout">
+    <section class="issued-tickets" aria-labelledby="entradas-title">
+        {% if funcion %}
+        <div class="confirmation-film">
+            {% if funcion.poster_url %}<img src="{{ funcion.poster_url|noir_poster }}" alt="" width="100" height="150">{% endif %}
+            <div>
+                <p class="eyebrow">{{ funcion.sucursal }} · {{ funcion.sala }}</p>
+                <h2>{{ funcion.pelicula }}</h2>
+                <p>{{ funcion.fecha }} · {{ funcion.hora }} h{% if funcion.clasificacion %} · {{ funcion.clasificacion }}{% endif %}</p>
+            </div>
+        </div>
+        {% endif %}
+        <div class="issued-heading">
+            <h2 id="entradas-title">Tus entradas <span>{{ compra.entradas|length }}</span></h2>
+            {% if qr_entradas %}<button class="text-link" type="button" data-print-tickets hidden>Imprimir / Guardar PDF <span aria-hidden="true">↗</span></button>{% endif %}
+        </div>
+        <ul class="digital-ticket-list">
             {% for entrada in compra.entradas %}
-            <li class="purchase-confirmation-ticket">
-                <strong>Butaca {{ entrada.butaca.fila }}{{ entrada.butaca.numero }}</strong>
-                <span class="purchase-confirmation-code">
-                    Código QR: {{ entrada.codigo_qr }}
-                </span>
+            {% set qr = qr_entradas.get(entrada.id) %}
+            <li class="digital-ticket">
+                <div class="digital-ticket-info">
+                    <span class="ticket-wordmark">NOIR <small>CINEMA</small></span>
+                    <div><span class="digital-ticket-label">Butaca</span><strong class="digital-seat">{{ entrada.butaca.fila }}{{ entrada.butaca.numero }}</strong></div>
+                    {% if funcion %}<span class="digital-film">{{ funcion.pelicula }}<small>{{ funcion.fecha }} · {{ funcion.hora }} h <span class="print-film">· {{ funcion.sucursal }} · {{ funcion.sala }}</span></small></span>{% endif %}
+                    <span class="digital-ticket-status">{% if qr %}Entrada válida{% else %}{{ entrada.estado|replace('_',' ')|capitalize }}{% endif %}</span>
+                </div>
+                <div class="digital-ticket-stub">
+                    {% if qr %}
+                    <img class="digital-qr" src="{{ qr }}" width="132" height="132" alt="QR de ingreso para butaca {{ entrada.butaca.fila }}{{ entrada.butaca.numero }}">
+                    <span>Escanear al ingresar</span>
+                    {% else %}<span class="digital-ticket-inactive">No disponible para ingreso</span>{% endif %}
+                </div>
             </li>
+            {% else %}
+            <li class="checkout-empty">Todavía no hay entradas emitidas para esta compra.</li>
             {% endfor %}
         </ul>
     </section>
 
-    <aside class="checkout-summary">
-        <p class="eyebrow">Estado</p>
-        <h2>{{ compra.estado | replace('pendiente_pago', 'pendiente de pago') | capitalize }}</h2>
-        <dl class="checkout-totals">
-            <div>
-                <dt>Entradas</dt>
-                <dd>${{ "{:,.0f}".format(compra.total_entradas).replace(",", ".") }}</dd>
-            </div>
-            <div>
-                <dt>Productos</dt>
-                <dd>${{ "{:,.0f}".format(total_productos if total_productos is defined else compra.total_servicios).replace(",", ".") }}</dd>
-            </div>
-            <div>
-                <dt>Reserva de estacionamiento</dt>
-                <dd>${{ "{:,.0f}".format(total_estacionamiento if total_estacionamiento is defined else 0).replace(",", ".") }}</dd>
-            </div>
-            <div class="checkout-total-final">
-                <dt>Total</dt>
-                <dd>${{ "{:,.0f}".format(compra.total).replace(",", ".") }}</dd>
-            </div>
+    <aside class="confirmation-receipt" aria-labelledby="receipt-title">
+        <div class="receipt-heading"><h2 id="receipt-title">Detalle de compra</h2><span>#{{ compra.id }}</span></div>
+        <dl class="receipt-totals">
+            <div><dt>Entradas ({{ compra.entradas|length }})</dt><dd>${{ "{:,.0f}".format(compra.total_entradas).replace(",", ".") }}</dd></div>
+            {% if total_productos %}<div><dt>Productos Candy</dt><dd>${{ "{:,.0f}".format(total_productos).replace(",", ".") }}</dd></div>{% endif %}
+            {% if total_estacionamiento %}<div><dt>Estacionamiento</dt><dd>${{ "{:,.0f}".format(total_estacionamiento).replace(",", ".") }}</dd></div>{% endif %}
+            <div class="receipt-total"><dt>Total{% if confirmada %} abonado{% endif %}</dt><dd>${{ "{:,.0f}".format(compra.total).replace(",", ".") }}</dd></div>
         </dl>
-
-        <a class="checkout-confirm-button"
-        href="{{ url_for('cliente.seleccionar_butacas', funcion_id=compra.funcion_id, nueva_compra=1) }}">
-            Comprar otra entrada
-        </a>
-
-        <a class="checkout-confirm-button" href="{{ url_for('cliente.cartelera') }}">
-            Volver a cartelera
-        </a>
+        <div class="receipt-actions">
+            <a class="studio-btn studio-btn--primary" href="{{ url_for('cliente.mis_entradas') }}">Mis entradas <span aria-hidden="true">→</span></a>
+            <a class="studio-btn studio-btn--outline" href="{{ url_for('cliente.cartelera') }}">Volver a cartelera</a>
+            {% if confirmada %}<a class="text-link" href="{{ url_for('cliente.seleccionar_butacas', funcion_id=compra.funcion_id, nueva_compra=1) }}">Comprar otra entrada <span aria-hidden="true">↗</span></a>{% endif %}
+        </div>
     </aside>
 </div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/print_tickets.js',v=1) }}" defer></script>
 {% endblock %}

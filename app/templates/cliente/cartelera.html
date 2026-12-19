@@ -133,14 +133,12 @@
   {% endif %}
 </section>
 
-<section class="candy-editorial wrap">
-  <div class="candy-feature">
-    <img src="{{ url_for('static', filename='Imagenes/candy-editorial.webp') }}" alt="" width="1200" height="800" loading="lazy">
-    <div class="candy-feature-copy">
-      <h2>Candy <em>bar.</em></h2>
-      <p>Completá tu función con tus snacks favoritos.</p>
-      {{ action('Explorar Candy',url_for('cliente.seleccionar_servicios', vista='catalogo'), 'outline') }}
-    </div>
+<section class="visit-links wrap" aria-labelledby="visit-title">
+  <h2 id="visit-title">Más allá de la <em>película.</em></h2>
+  <div class="visit-link-grid">
+    <a href="{{ url_for('cliente.seleccionar_servicios', vista='catalogo') }}"><div><strong>Candy bar</strong><span>Combos y favoritos</span></div><span aria-hidden="true">↗</span></a>
+    <a href="{{ url_for('cliente.sucursales') }}"><div><strong>Nuestras salas</strong><span>Encontrá tu NOIR más cercano</span></div><span aria-hidden="true">↗</span></a>
+    <a href="{{ url_for('cliente.mis_entradas') }}"><div><strong>Mis entradas</strong><span>Accedé a tus tickets digitales</span></div><span aria-hidden="true">↗</span></a>
   </div>
 </section>
 {% endblock %}

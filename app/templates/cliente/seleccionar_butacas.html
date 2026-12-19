@@ -25,7 +25,7 @@
       <div class="room-fallback" data-room-fallback>
         <img src="{{ url_for('static', filename='Imagenes/noir-hero.webp') }}" alt="Interior de una sala de cine NOIR" width="1920" height="819">
       </div>
-      <canvas data-room-canvas hidden role="img" aria-label="Representación 3D de la sala; el plano de butacas permanece disponible para elegir lugares con teclado."></canvas>
+      <canvas data-room-canvas hidden tabindex="0" role="region" aria-label="Vista 3D interactiva. Arrastrá o usá las flechas para mirar alrededor. Inicio centra la vista. Elegí lugares desde el plano."></canvas>
       <video data-room-video hidden muted loop playsinline preload="metadata" aria-hidden="true">
         <source src="{{ url_for('static', filename='Imagenes/preview-' ~ clip ~ '.webm') }}" type="video/webm">
       </video>
@@ -43,10 +43,10 @@
         <div><strong data-room-caption>Vista virtual de la sala</strong><span data-room-hint>Elegí tu ubicación en el plano.</span></div>
         <span class="room-projection-note">Proyección ilustrativa</span>
       </div>
-      <div class="room-orbit" data-room-orbit hidden aria-label="Girar vista general">
-        <button type="button" data-room-turn="-1" aria-label="Girar sala a la izquierda">←</button>
+      <div class="room-orbit" data-room-orbit hidden aria-label="Mirar alrededor">
+        <button type="button" data-room-turn="-1" aria-label="Mirar a la izquierda">←</button>
         <button type="button" data-room-turn="0" aria-label="Centrar vista">◎</button>
-        <button type="button" data-room-turn="1" aria-label="Girar sala a la derecha">→</button>
+        <button type="button" data-room-turn="1" aria-label="Mirar a la derecha">→</button>
       </div>
     </div>
     <p class="room-disclaimer">Vista virtual orientativa; la distribución y la perspectiva se ilustran a partir del plano de la sala.</p>
@@ -96,4 +96,4 @@
 </form>
 {% endif %}
 {% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script><script src="{{ url_for('static',filename='js/auditorium.js',v=2) }}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static',filename='js/seat_selection.js',v=3) }}" defer></script><script src="{{ url_for('static',filename='js/auditorium.js',v=3) }}" defer></script>{% endblock %}
